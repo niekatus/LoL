@@ -1,0 +1,71 @@
+# 1. Đường dẫn (tính từ thư mục gốc của dự án)
+duong_dan:
+  # Dữ liệu đầu vào
+  du_lieu_tho_csv: "data/raw/2026_LoL_esports_match_data_from_OraclesElixir.csv"
+  du_lieu_tuong_json: "data/external/champion.json"
+
+  # Thư mục lưu dữ liệu qua các bước xử lý
+  thu_muc_trung_gian: "data/interim"
+  thu_muc_da_xu_ly: "data/processed"
+
+  # Đầu ra kết quả
+  thu_muc_hinh: "ket_qua/hinh"
+  thu_muc_bang: "ket_qua/bang"
+  file_nhat_ky: "ket_qua/nhat_ky.log"
+  file_tom_tat: "ket_qua/tom_tat.json"
+
+# 2. Ngưỡng lọc và thống kê
+nguong:
+  # Chỉ giữ các trận có dữ liệu đầy đủ (loại bỏ 'partial')
+  do_day_du_du_lieu: "complete"
+  # Số trận tối thiểu để đánh giá tỉ lệ thắng / cấm-chọn cho đáng tin cậy
+  so_tran_toi_thieu_tuong: 10
+  so_tran_toi_thieu_tuyen_thu: 10
+  so_tran_toi_thieu_doi: 5
+
+# 3. Seed cố định để đảm bảo tính tái lập (reproducibility)
+seed: 42
+
+# 4. Danh sách và quy ước cột dữ liệu (khớp với bước khảo sát notebook)
+cot:
+  # 22 cột cần đọc từ file CSV gốc (thay vì đọc toàn bộ 165 cột)
+  can_doc:
+    - "gameid"
+    - "datacompleteness"
+    - "league"
+    - "year"
+    - "date"
+    - "participantid"
+    - "side"
+    - "position"
+    - "playername"
+    - "teamname"
+    - "champion"
+    - "ban1"
+    - "ban2"
+    - "ban3"
+    - "ban4"
+    - "ban5"
+    - "pick1"
+    - "pick2"
+    - "pick3"
+    - "pick4"
+    - "pick5"
+    - "result"
+
+  # Nhóm cột cấm / chọn dùng khi phân tích draft
+  cam:
+    - "ban1"
+    - "ban2"
+    - "ban3"
+    - "ban4"
+    - "ban5"
+  chon:
+    - "pick1"
+    - "pick2"
+    - "pick3"
+    - "pick4"
+    - "pick5"
+
+  # Giá trị trong cột 'position' dùng để tách dòng đội tuyển khỏi dòng tuyển thủ
+  gia_tri_vi_tri_doi: "team"
