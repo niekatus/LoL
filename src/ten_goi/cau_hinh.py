@@ -35,7 +35,7 @@ class CauHinh:
         with self.duong_dan_yaml.open(encoding="utf-8") as f:
             noi_dung = yaml.safe_load(f)
         if not isinstance(noi_dung, dict):
-            raise ValueError("Nội dung cau_hinh.yaml không hợp lệ.")
+            raise ValueError("`Nội dung cau_hinh.yaml không hợp lệ.")
         return noi_dung
 
     def _kiem_tra_khoa(self, du_lieu: dict) -> None:
