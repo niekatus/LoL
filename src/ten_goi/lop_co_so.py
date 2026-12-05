@@ -9,6 +9,8 @@ class LoiDuAn(Exception):
 class ThieuCotError(LoiDuAn):
     """Bang du lieu thieu mot hoac nhieu cot bat buoc."""
 
+class KhongTimThayNguonError(LoiDuAn):
+    """Không tìm thấy tệp hoặc thư mục dữ liệu nguồn."""
 
 class KhoaTrungError(LoiDuAn):
     """Khoa ghep o bang ben phai khong duy nhat, phep ghep se nhan dong."""

@@ -4,7 +4,7 @@ import yaml
 class CauHinh:
     """quan ly tep cau_hinh.yaml"""
     KHOA = ("duong_dan", "nguong", "seed", "cot")
-    def __init__(self, duong_dan_yaml) -> None: #duong_dan_yaml accepts three possible types
+    def __init__(self, duong_dan_yaml: str | Path | None = None) -> None: #duong_dan_yaml accepts three possible types
         self.thu_muc_goc = Path(__file__).resolve().parents[2]
         if duong_dan_yaml is None:
             self.duong_dan_yaml = self.thu_muc_goc / "cau_hinh.yaml"
@@ -39,7 +39,7 @@ class CauHinh:
         return noi_dung
 
     def _kiem_tra_khoa(self, du_lieu: dict) -> None:
-        thieu = [k for k in self.KHOA_BAT_BUOC if k not in du_lieu]
+        thieu = [k for k in self.KHOA if k not in du_lieu]
         if thieu:
             raise KeyError(f"Thiếu các mục bắt buộc trong cau_hinh.yaml: {thieu}")
 
