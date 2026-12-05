@@ -123,3 +123,35 @@ def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
         KhoaTrungError: khi khoa ghep khong duy nhat.
     """
     raise NotImplementedError
+
+import json
+
+class NapJson(NguonDuLieu): 
+    """đọc dữ liệu tướng từ json của data dragon"""
+    def doc(self) -> pd.DataFrame:
+        """trả về bảng các tướng trong tệp"""
+        if not self.duong_dan.is_file():
+            raise KhongTimThayNguonError(f"khong tim thay tep")
+
+        with self.duong_dan.open(encoding="utf-8") as f:
+            du_lieu = json.load(f)
+
+        tuong = du_lieu["data"]
+        if not tuong:
+            raise BangRongError(f"{self.ten} khong co du lieu")
+
+        ds = []
+        for t in tuong.values():
+            info = t['info']
+            ds.append({
+                'id': t['id'],
+                'key': t['key'],
+                'name': t['name'],
+                'tags': " | ".join(t['tags']),
+                'attack': info['attack'],
+                'defense': info['attack'],
+                'magic': info['magic'],
+                'difficulty': info['difficulty']})
+        bang = pd.DataFrame(ds)
+        self.kiem_tra_cot(bang)
+        return bang
