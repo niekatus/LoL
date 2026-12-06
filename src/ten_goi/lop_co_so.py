@@ -22,3 +22,6 @@ class BangRongError(LoiDuAn):
 
 class CotToanThieuError(LoiDuAn):
     """Mot cot bat buoc chi toan gia tri thieu."""
+
+class CauHinhError(LoiDuAn):
+    """cau_hinh.yaml is missing, unreadable or lacks a required key."""
