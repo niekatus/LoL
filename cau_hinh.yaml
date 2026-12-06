@@ -1,71 +1,121 @@
-# 1. Đường dẫn (tính từ thư mục gốc của dự án)
-duong_dan:
-  # Dữ liệu đầu vào
-  du_lieu_tho_csv: "data/raw/2026_LoL_esports_match_data_from_OraclesElixir.csv"
-  du_lieu_tuong_json: "data/external/champion.json"
+project:
+  name: lol_pro_2026_analysis
+  season: 2026
+  description: Analysis of champion class pick/ban/win rates and patch impacts
 
-  # Thư mục lưu dữ liệu qua các bước xử lý
-  thu_muc_trung_gian: "data/interim"
-  thu_muc_da_xu_ly: "data/processed"
+paths:
+  raw_data: data/raw/2026_LoL_esports_match_data_from_OraclesElixir.csv
+  external_data: data/external/datadragon/
+  interim_data: data/interim/
+  processed_data: data/processed/
+  figures: ket_qua/hinh/
+  tables: ket_qua/bang/
+  summary: ket_qua/tom_tat.json
+  log_file: ket_qua/nhat_ky.log
 
-  # Đầu ra kết quả
-  thu_muc_hinh: "ket_qua/hinh"
-  thu_muc_bang: "ket_qua/bang"
-  file_nhat_ky: "ket_qua/nhat_ky.log"
-  file_tom_tat: "ket_qua/tom_tat.json"
+data_sources:
+  oracle_elixir:
+    path: data/raw/2026_LoL_esports_match_data_from_OraclesElixir.csv
+    format: csv
+    role: match_history_pick_ban_result_position_league_patch
+    read_only: true
+  data_dragon:
+    directory: data/external/datadragon/
+    format: json
+    role: champion_metadata_and_class_tags_by_patch
+    read_only: true
 
-# 2. Ngưỡng lọc và thống kê
-nguong:
-  # Chỉ giữ các trận có dữ liệu đầy đủ (loại bỏ 'partial')
-  do_day_du_du_lieu: "complete"
-  # Số trận tối thiểu để đánh giá tỉ lệ thắng / cấm-chọn cho đáng tin cậy
-  so_tran_toi_thieu_tuong: 10
-  so_tran_toi_thieu_tuyen_thu: 10
-  so_tran_toi_thieu_doi: 5
+column_mapping:
+  match_id: gameid
+  league: league
+  patch: patch
+  champion_name: champion
+  position: position
+  win_result: result
+  ban_column: ban
+  champion_class_1: tag_1
+  champion_class_2: tag_2
+  match_date: date
 
-# 3. Seed cố định để đảm bảo tính tái lập (reproducibility)
-seed: 42
+data_join:
+  champion_key: champion
+  patch_key: patch
+  champion_table: data_dragon
+  join_type: left
+  drop_missing_metadata_champions: false
+  use_both_class_tags: true
+  note: >-
+    Data Dragon can assign two tags to a single champion. When analyzing by class,
+    champions with two tags are counted in both classes; total class shares may exceed 100%.
 
-# 4. Danh sách và quy ước cột dữ liệu (khớp với bước khảo sát notebook)
-cot:
-  # 22 cột cần đọc từ file CSV gốc (thay vì đọc toàn bộ 165 cột)
-  can_doc:
-    - "gameid"
-    - "datacompleteness"
-    - "league"
-    - "year"
-    - "date"
-    - "participantid"
-    - "side"
-    - "position"
-    - "playername"
-    - "teamname"
-    - "champion"
-    - "ban1"
-    - "ban2"
-    - "ban3"
-    - "ban4"
-    - "ban5"
-    - "pick1"
-    - "pick2"
-    - "pick3"
-    - "pick4"
-    - "pick5"
-    - "result"
+cleaning:
+  drop_duplicate_matches: true
+  report_missing_values: true
+  normalize_champion_names: true
+  validate_patch: true
+  validate_position: true
+  preserve_raw_data: true
 
-  # Nhóm cột cấm / chọn dùng khi phân tích draft
-  cam:
-    - "ban1"
-    - "ban2"
-    - "ban3"
-    - "ban4"
-    - "ban5"
-  chon:
-    - "pick1"
-    - "pick2"
-    - "pick3"
-    - "pick4"
-    - "pick5"
+analysis:
+  random_seed: 420
 
-  # Giá trị trong cột 'position' dùng để tách dòng đội tuyển khỏi dòng tuyển thủ
-  gia_tri_vi_tri_doi: "team"
+  pick_rate:
+    enabled: true
+    group_by: [champion_class]
+    numerator: class_pick_count
+    denominator: total_picks
+    unit: percent
+
+  ban_rate:
+    enabled: true
+    group_by: [champion_class]
+    numerator: class_ban_count
+    denominator: total_bans
+    unit: percent
+
+  win_rate_by_position:
+    enabled: true
+    group_by: [champion_class, position]
+    numerator: wins
+    denominator: games_picked
+    unit: percent
+    find_highest_and_lowest_class: true
+
+  pick_composition_deviation:
+    enabled: true
+    comparison_level: league_vs_full_season
+    group_by: [league]
+    distribution: pick_share_by_champion_class
+    metric: total_variation_distance
+    formula: "0.5 * sum(abs(p_league - p_season))"
+    unit: range_0_to_1
+    rank_most_deviant_leagues: true
+
+  adjust_impact:
+    enabled: true
+    group_by: [champion_name, patch]
+    patch_events: [buff, nerf, adjustment]
+    tracked_metrics: [win_rate, pick_rate, ban_rate]
+    comparison_method: pre_vs_post_patch
+    patches_before: 1
+    patches_after: 1
+    warning: >-
+      Pre-post comparison describes changes and associations; do not automatically conclude
+      that buffs/nerfs are the sole cause due to meta shifts, leagues, and sample size.
+
+visualization:
+  format: png
+  dpi: 150
+  figsize:
+    width: 10
+    height: 6
+  charts:
+    pick_rate: bar
+    ban_rate: bar
+    win_rate_by_position: heatmap
+    pick_composition_deviation: bar
+    adjust_impact: line
+
+logging:
+  level: INFO
+  file: ket_qua/nhat_ky.log
