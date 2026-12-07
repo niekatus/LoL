@@ -1,4 +1,4 @@
-"""Kiem thu module lam sach (V1): lam_sach va thong_ke_lam_sach."""
+"""Kiem thu module lam sach (V2): chuan hoa, ep kieu, trung lap, bat bien va thong ke."""
 from __future__ import annotations
 
 import sys
@@ -11,8 +11,15 @@ THU_MUC_SRC = Path(__file__).resolve().parents[1] / "src"
 if str(THU_MUC_SRC) not in sys.path:
     sys.path.insert(0, str(THU_MUC_SRC))
 
-from ten_goi.lam_sach import COT_BAT_BUOC, lam_sach, thong_ke_lam_sach
+from ten_goi.lam_sach import (
+    COT_BAT_BUOC,
+    bao_cao_lam_sach,
+    lam_sach,
+    tach_dong_team,
+    thong_ke_lam_sach,
+)
 from ten_goi.lop_co_so import BangRongError, CotToanThieuError, ThieuCotError
+from ten_goi.nap import nap_du_lieu
 
 
 def _bang_mau() -> pd.DataFrame:
@@ -34,7 +41,7 @@ def test_lam_sach_chuan_hoa_ten_cot_va_chuoi_khong_sua_input() -> None:
             " GameID ": [" g1 ", "g2"],
             "League": ["  LCK", "   "],
             "PATCH": ["16.1 ", "16.2"],
-            "position": [" top ", "mid"],
+            "position": [" Jungle ", "ADC"],
             "champion": [" Aatrox ", "Ahri"],
             "result": [1, 0],
             "ghi_chu": [10, "  ok  "],
@@ -57,8 +64,75 @@ def test_lam_sach_chuan_hoa_ten_cot_va_chuoi_khong_sua_input() -> None:
     assert df_sach.loc[0, "gameid"] == "g1"
     assert df_sach.loc[0, "league"] == "LCK"
     assert pd.isna(df_sach.loc[1, "league"])
+    assert df_sach.loc[0, "position"] == "jng"
+    assert df_sach.loc[1, "position"] == "bot"
     assert df_sach.loc[0, "ghi_chu"] == 10
     assert df_sach.loc[1, "ghi_chu"] == "ok"
+
+
+def test_lam_sach_goi_hai_lan_ket_qua_bang_nhau() -> None:
+    df_goc = pd.DataFrame(
+        {
+            "gameid": ["g1", "g1", "g2"],
+            "side": ["Blue", "Blue", "Red"],
+            "league": [" LCK ", " LCK ", "LPL"],
+            "patch": ["16.1", "16.1", "16.2"],
+            "date": ["2026-01-10 12:00:00", "2026-01-10 12:00:00", "2026-01-11 13:00:00"],
+            "position": ["Support", "Support", "MIDDLE"],
+            "champion": ["Nautilus", "Nautilus", "Ahri"],
+            "result": ["1", "1", 0],
+        }
+    )
+
+    lan_1 = lam_sach(df_goc)
+    lan_2 = lam_sach(lan_1)
+
+    pd.testing.assert_frame_equal(lan_1, lan_2)
+
+
+def test_lam_sach_ep_kieu_date_result_va_loai_trung() -> None:
+    df_goc = pd.DataFrame(
+        {
+            "gameid": ["g1", "g1", "g2"],
+            "side": ["Blue", "Blue", "Red"],
+            "league": ["LCK", "LCK", "LPL"],
+            "patch": ["16.1", "16.1", "16.2"],
+            "date": ["2026-01-10 12:00:00", "2026-01-10 12:00:00", "ngay_loi"],
+            "position": ["top", "top", "mid"],
+            "champion": ["Aatrox", "Aatrox", "Ahri"],
+            "result": ["1", "1", 9],
+        }
+    )
+
+    df_sach = lam_sach(df_goc)
+
+    assert len(df_sach) == 2
+    assert pd.api.types.is_datetime64_any_dtype(df_sach["date"])
+    assert pd.notna(df_sach.iloc[0]["date"])
+    assert pd.isna(df_sach.iloc[1]["date"])
+    assert str(df_sach["result"].dtype) == "Int64"
+    assert df_sach.iloc[0]["result"] == 1
+    assert pd.isna(df_sach.iloc[1]["result"])
+
+
+def test_tach_dong_team() -> None:
+    df = pd.DataFrame(
+        {
+            "gameid": ["g1", "g1"],
+            "league": ["LCK", "LCK"],
+            "patch": ["16.1", "16.1"],
+            "position": ["top", "Team"],
+            "champion": ["Aatrox", pd.NA],
+            "result": [1, 1],
+        }
+    )
+    df_sach = lam_sach(df)
+    df_nguoi_choi, df_team = tach_dong_team(df_sach)
+
+    assert len(df_nguoi_choi) == 1
+    assert len(df_team) == 1
+    assert df_nguoi_choi.iloc[0]["position"] == "top"
+    assert df_team.iloc[0]["position"] == "team"
 
 
 def test_lam_sach_bao_loi_bang_rong() -> None:
@@ -88,12 +162,14 @@ def test_lam_sach_bao_loi_cot_toan_thieu() -> None:
 def test_thong_ke_lam_sach_tra_ve_du_bon_khoa() -> None:
     truoc = pd.DataFrame(
         {
-            " GameID ": [" g1 ", "g2"],
-            "league": ["LCK", "   "],
-            "patch": ["16.1", "16.2"],
-            "position": ["top", "mid"],
-            "champion": ["Aatrox", "Ahri"],
-            "result": [1, 0],
+            " GameID ": [" g1 ", " g1 ", "g2"],
+            "side": ["Blue", "Blue", "Red"],
+            "league": ["LCK", "LCK", "   "],
+            "patch": ["16.1", "16.1", "16.2"],
+            "date": ["2026-01-10", "2026-01-10", "sai_ngay"],
+            "position": ["top", "top", "mid"],
+            "champion": ["Aatrox", "Aatrox", "Ahri"],
+            "result": [1, 1, 9],
         }
     )
     sau = lam_sach(truoc)
@@ -107,9 +183,10 @@ def test_thong_ke_lam_sach_tra_ve_du_bon_khoa() -> None:
         "danh_muc_chuan_hoa",
     }
     assert all(isinstance(v, int) for v in thong_ke.values())
-    assert thong_ke["gia_tri_thieu"] == 1
-    assert thong_ke["ban_ghi_trung"] == 0
-    assert thong_ke["danh_muc_chuan_hoa"] == 2
+    assert thong_ke["ban_ghi_trung"] == 1
+    assert thong_ke["kieu_sai"] == 2
+    assert thong_ke["gia_tri_thieu"] == 3
+    assert thong_ke["danh_muc_chuan_hoa"] == 1
 
 
 def test_thong_ke_lam_sach_bao_loi_khi_lech_cot() -> None:
@@ -118,3 +195,52 @@ def test_thong_ke_lam_sach_bao_loi_khi_lech_cot() -> None:
 
     with pytest.raises(ThieuCotError):
         thong_ke_lam_sach(truoc, sau)
+
+
+def test_bao_cao_lam_sach_chi_tiet_loi() -> None:
+    truoc = pd.DataFrame(
+        {
+            "gameid": ["g1", "g1", "g2"],
+            "side": ["Blue", "Blue", "Red"],
+            "league": ["LCK", "LCK", "LPL"],
+            "patch": ["16.1", "16.1", "16.2"],
+            "date": ["2026-01-10", "2026-01-10", "sai_ngay"],
+            "position": ["top", "top", "coach"],
+            "champion": ["Aatrox", "Aatrox", "Ahri"],
+            "result": [1, 1, 9],
+        }
+    )
+    sau = lam_sach(truoc)
+
+    bao_cao = bao_cao_lam_sach(truoc, sau)
+
+    assert bao_cao["so_dong_truoc"] == 3
+    assert bao_cao["so_dong_sau"] == 2
+    assert bao_cao["so_dong_loai_bo"] == 1
+    assert bao_cao["chi_tiet_loi"] == {
+        "date_khong_hop_le": 1,
+        "result_khong_hop_le": 1,
+        "vi_tri_khong_hop_le": 1,
+        "ban_ghi_trung": 1,
+    }
+    assert bao_cao["thieu_theo_cot"] == {"date": 1, "result": 1}
+
+
+def test_tich_hop_nap_va_lam_sach_tren_du_lieu_mau() -> None:
+    thu_muc_mau = Path(__file__).resolve().parent / "du_lieu_mau"
+
+    truoc = nap_du_lieu(thu_muc_mau)
+    sau = lam_sach(truoc)
+    thong_ke = thong_ke_lam_sach(truoc, sau)
+    bao_cao = bao_cao_lam_sach(truoc, sau)
+    df_nguoi_choi, df_team = tach_dong_team(sau)
+
+    assert bao_cao["so_dong_truoc"] == 4
+    assert bao_cao["so_dong_sau"] == 3
+    assert thong_ke["ban_ghi_trung"] == 1
+    assert thong_ke["kieu_sai"] == 2
+    assert thong_ke["danh_muc_chuan_hoa"] == 1
+    assert len(df_nguoi_choi) == 2
+    assert len(df_team) == 1
+    assert df_nguoi_choi.iloc[0]["position"] == "jng"
+    assert df_nguoi_choi.iloc[0]["tag_1"] == "Fighter"

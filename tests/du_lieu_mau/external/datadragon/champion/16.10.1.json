@@ -1,0 +1,21 @@
+{
+  "type": "champion",
+  "format": "standAloneComplex",
+  "version": "16.10.1",
+  "data": {
+    "Aatrox": {
+      "id": "Aatrox",
+      "key": "266",
+      "name": "Aatrox",
+      "info": {"attack": 8, "defense": 4, "magic": 3, "difficulty": 4},
+      "tags": ["Fighter"]
+    },
+    "Ahri": {
+      "id": "Ahri",
+      "key": "103",
+      "name": "Ahri",
+      "info": {"attack": 3, "defense": 4, "magic": 8, "difficulty": 5},
+      "tags": ["Mage", "Assassin"]
+    }
+  }
+}
