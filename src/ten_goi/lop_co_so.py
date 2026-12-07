@@ -15,7 +15,6 @@ class KhongTimThayNguonError(LoiDuAn):
 class KhoaTrungError(LoiDuAn):
     """Khoa ghep o bang ben phai khong duy nhat, phep ghep se nhan dong."""
 
-
 class BangRongError(LoiDuAn):
     """Bang du lieu khong co dong nao."""
 
