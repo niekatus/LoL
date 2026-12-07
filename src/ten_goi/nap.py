@@ -247,8 +247,12 @@ def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
     if bang_tuong.duplicated(subset=["name", "patch"]).any():
         raise KhoaTrungError("Khoa ghep (name, patch) trong Data Dragon khong duy nhat")
 
-    bang_tran = bang_tran.copy()
-    bang_tran["_patch_chuan"] = bang_tran["patch"].map(chuan_hoa_patch)
+    cot_patch = bang_tran["patch"]
+    patch_da_chuan_hoa = {
+        patch: chuan_hoa_patch(patch)
+        for patch in cot_patch.dropna().unique()
+    }
+    bang_tran["_patch_chuan"] = cot_patch.map(patch_da_chuan_hoa)
 
     bang_tuong_ghep = bang_tuong[["name", "patch", "id", "tags", "tag_1", "tag_2"]].rename(
         columns={"patch": "_patch_chuan", "id": "champion_id"}
