@@ -79,6 +79,7 @@ analysis:
     numerator: wins
     denominator: games_picked
     unit: percent
+    min_games: 100
     find_highest_and_lowest_class: true
 
   pick_composition_deviation:
@@ -89,6 +90,7 @@ analysis:
     metric: total_variation_distance
     formula: "0.5 * sum(abs(p_league - p_season))"
     unit: range_0_to_1
+    min_games: 50
     rank_most_deviant_leagues: true
 
   adjust_impact:

@@ -147,6 +147,10 @@ class QuanLyCauHinh:
         if nd["analysis"]["pick_composition_deviation"].get("metric") != "total_variation_distance":
             raise self._loi("analysis.pick_composition_deviation.metric: only "
                             "'total_variation_distance' is supported")
+        for khoi in ("win_rate_by_position", "pick_composition_deviation"):
+            nguong = nd["analysis"][khoi].get("min_games")
+            if not isinstance(nguong, int) or isinstance(nguong, bool) or nguong < 1:
+                raise self._loi(f"analysis.{khoi}.min_games must be an integer >= 1")
 
     # --------------------------------------------------------------------- access
     @property
@@ -190,6 +194,21 @@ class QuanLyCauHinh:
         """Kich thuoc bieu do tinh bang inch duoi dang (chieu_rong, chieu_cao)."""
         kich_thuoc = self._noi_dung["visualization"]["figsize"]
         return float(kich_thuoc["width"]), float(kich_thuoc["height"])
+
+    @property
+    def nguong_van_vi_tri(self) -> int:
+        """So van toi thieu cho moi cap (lop tuong, vi tri) khi xet ty le thang."""
+        return int(self._noi_dung["analysis"]["win_rate_by_position"]["min_games"])
+
+    @property
+    def nguong_van_lech(self) -> int:
+        """So van toi thieu cua moi giai dau khi so sanh do lech co cau chon tuong."""
+        return int(self._noi_dung["analysis"]["pick_composition_deviation"]["min_games"])
+
+    @property
+    def dung_ca_hai_lop(self) -> bool:
+        """Co tinh ca lop thu hai (tag_2) cua tuong khi tong hop theo lop hay khong."""
+        return bool(self._noi_dung["data_join"].get("use_both_class_tags", True))
 
     def cot(self, ten: str) -> str:
         """Anh xa ten cot logic (vi du 'league') sang ten cot thuc te trong du lieu.
