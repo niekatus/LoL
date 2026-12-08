@@ -1,0 +1,17 @@
+gameid,league,patch,position,champion,result,ban1,ban2,ban3,ban4,ban5,tag_1,tag_2
+g1,L1,16.1,top,Garen,1,Ahri,Braum,,,,Fighter,
+g1,L1,16.1,mid,Ahri,0,Ahri,Braum,,,,Mage,Assassin
+g1,L1,16.1,team,,1,Ahri,Braum,,,,,
+g1,L1,16.1,team,,0,Garen,,,,,,
+g2,L1,16.1,top,Garen,1,Jinx,,,,,Fighter,
+g2,L1,16.1,mid,Ahri,1,Jinx,,,,,Mage,Assassin
+g2,L1,16.1,team,,1,Jinx,,,,,,
+g2,L1,16.1,team,,0,Ahri,,,,,,
+g3,L1,16.1,top,Garen,0,Garen,,,,,Fighter,
+g3,L1,16.1,mid,Ahri,1,Garen,,,,,Mage,Assassin
+g3,L1,16.1,team,,0,Garen,,,,,,
+g3,L1,16.1,team,,1,Braum,,,,,,
+g4,L2,16.1,top,Jinx,1,Ahri,,,,,Marksman,
+g4,L2,16.1,sup,Braum,0,Ahri,,,,,Support,Tank
+g4,L2,16.1,team,,1,Ahri,,,,,,
+g4,L2,16.1,team,,0,Garen,,,,,,
