@@ -15,7 +15,13 @@ if str(THU_MUC_SRC) not in sys.path:
     sys.path.insert(0, str(THU_MUC_SRC))
 
 from ten_goi.cau_hinh import QuanLyCauHinh
-from ten_goi.lop_co_so import BangRongError, CotToanThieuError, ThieuCotError
+from ten_goi.lam_sach import lam_sach
+from ten_goi.lop_co_so import (
+    BangRongError,
+    CauHinhError,
+    CotToanThieuError,
+    ThieuCotError,
+)
 from ten_goi.phan_tich import PhanTichDuLieu, tong_hop, tra_loi_cau_hoi
 
 TEP_MAU = Path(__file__).resolve().parent / "du_lieu_mau" / "tran_mau.csv"
@@ -194,3 +200,62 @@ def test_phan_tich_du_lieu_phuong_thuc_dac_biet_va_ban_tuong_json(tmp_path: Path
     chon_cam = phan_tich.ty_le_chon_cam_theo_lop().set_index("champion_class")
     assert chon_cam.loc["Assassin", "so_luot_cam"] == 2
     assert chon_cam.loc["Mage", "so_luot_cam"] == 2
+
+
+def test_tra_loi_cau_hoi_nguong_qua_cao_van_tra_ket_qua(tmp_path: Path) -> None:
+    df = _doc_du_lieu_mau()
+    cau_hinh = _tao_cau_hinh_tam(tmp_path, nguong_van_lech=999, nguong_van_vi_tri=999)
+    dap_an = PhanTichDuLieu(df, cau_hinh=cau_hinh).tra_loi_cau_hoi()
+
+    assert dap_an["nguong_van_toi_thieu"] == 999
+    assert dap_an["so_giai_dat_nguong"] == 0
+    assert dap_an["giai_lech_xa_nhat"] == "L2"
+    assert dap_an["cap_lop_vi_tri_thang_cao_nhat"] == "Marksman - top"
+
+
+def test_phan_tich_du_lieu_loi_cot_cam_va_result_khong_hop_le() -> None:
+    df = _doc_du_lieu_mau()
+
+    df_khong_ban = df.drop(columns=["ban1", "ban2", "ban3", "ban4", "ban5"])
+    with pytest.raises(ThieuCotError):
+        PhanTichDuLieu(df_khong_ban).ty_le_chon_cam_theo_lop()
+
+    df_ban_rong = df.copy()
+    for cot in ("ban1", "ban2", "ban3", "ban4", "ban5"):
+        df_ban_rong[cot] = None
+    with pytest.raises(CotToanThieuError):
+        PhanTichDuLieu(df_ban_rong).ty_le_chon_cam_theo_lop()
+
+    df_ket_qua_sai = df.copy()
+    df_ket_qua_sai["result"] = 9
+    with pytest.raises(BangRongError):
+        PhanTichDuLieu(df_ket_qua_sai).ty_le_thang_theo_lop_vi_tri()
+
+    df_nhom_rong = df.copy()
+    df_nhom_rong["league"] = None
+    with pytest.raises(CotToanThieuError):
+        tong_hop(df_nhom_rong, ["league"])
+
+
+def test_cau_hinh_kiem_tra_nguong_van_hop_le_va_bat_hop_le(tmp_path: Path) -> None:
+    cau_hinh_goc = QuanLyCauHinh(THU_MUC_GOC / "cau_hinh.yaml")
+    assert cau_hinh_goc.nguong_van_vi_tri >= 1
+    assert cau_hinh_goc.nguong_van_lech >= 1
+
+    for gia_tri_sai in (0, -5, "50", True):
+        noi_dung = yaml.safe_load((THU_MUC_GOC / "cau_hinh.yaml").read_text(encoding="utf-8"))
+        noi_dung["analysis"]["pick_composition_deviation"]["min_games"] = gia_tri_sai
+        tep = tmp_path / "cau_hinh_loi.yaml"
+        tep.write_text(yaml.safe_dump(noi_dung, sort_keys=False), encoding="utf-8")
+        with pytest.raises(CauHinhError):
+            QuanLyCauHinh(tep)
+
+
+def test_tich_hop_lam_sach_va_tra_loi_cau_hoi(tmp_path: Path) -> None:
+    df_sach = lam_sach(_doc_du_lieu_mau())
+    cau_hinh = _tao_cau_hinh_tam(tmp_path, nguong_van_lech=1, nguong_van_vi_tri=1)
+    dap_an = PhanTichDuLieu(df_sach, cau_hinh=cau_hinh).tra_loi_cau_hoi()
+
+    assert dap_an["tong_luot_chon"] == 8
+    assert dap_an["tong_luot_cam"] == 9
+    assert dap_an["giai_lech_xa_nhat"] == "L2"
