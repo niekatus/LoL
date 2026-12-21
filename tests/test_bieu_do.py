@@ -32,18 +32,22 @@ def _du_lieu_mau_ve() -> pd.DataFrame:
     )
 
 
-def test_ve_bieu_do_xuat_bon_png_va_kiem_tra_dpi(tmp_path: Path) -> None:
+def test_ve_bieu_do_xuat_tam_png_va_kiem_tra_dpi(tmp_path: Path) -> None:
     df = _du_lieu_mau_ve()
 
     tep_anh = ve_bieu_do(df, tmp_path)
 
-    assert len(tep_anh) == 4
+    assert len(tep_anh) == 8
     ten_tep = [p.name for p in tep_anh]
     assert ten_tep == [
-        "b1_ty_le_chon_cam_theo_lop.png",
-        "b2_ty_le_thang_theo_lop_vi_tri.png",
-        "b3_phan_bo_do_lech_co_cau_tran.png",
-        "b4_do_lech_co_cau_giai.png",
+        "h1_pick_rate_theo_lop.png",
+        "h2_co_cau_pick_theo_giai.png",
+        "h3_ban_rate_theo_lop.png",
+        "h4_so_sanh_pick_ban_theo_lop.png",
+        "h5_win_rate_heatmap.png",
+        "h6_win_rate_theo_vi_tri.png",
+        "h7_do_lech_theo_giai.png",
+        "h8_phan_phoi_do_lech_tran.png",
     ]
     for tep in tep_anh:
         assert tep.is_file()
@@ -103,7 +107,7 @@ def test_ve_bieu_do_dong_nhat_khong_chia_cho_khong(tmp_path: Path) -> None:
     bo_ve = VeBieuDo(df_day_du)
     assert "so_van=2" in repr(bo_ve)
     tep_anh = bo_ve.ve_tat_ca(tmp_path)
-    assert len(tep_anh) == 4
+    assert len(tep_anh) == 8
 
 
 def test_ve_bieu_do_bang_rong(tmp_path: Path) -> None:
@@ -124,20 +128,65 @@ def test_ve_bieu_do_cot_toan_thieu(tmp_path: Path) -> None:
         ve_bieu_do(df, tmp_path)
 
 
-def test_ve_bieu_do_kem_bang_anh_huong_xuat_nam_png(tmp_path: Path) -> None:
+def test_ve_bieu_do_kem_bang_anh_huong_xuat_muoi_mot_png(tmp_path: Path) -> None:
     df = _du_lieu_mau_ve()
     bang_b5 = pd.DataFrame(
         {
-            "event_type": ["buff", "buff", "nerf", "nerf"],
-            "metric": ["win_rate", "pick_rate", "win_rate", "pick_rate"],
-            "delta_percentage_points": [2.5, 4.0, -1.8, -3.2],
-            "status": ["ok", "ok", "ok", "ok"],
+            "champion_name": ["Ahri", "Ahri", "Ahri", "Lux", "Lux", "Lux"],
+            "event_patch": ["16.2"] * 6,
+            "event_type": ["buff", "buff", "buff", "nerf", "nerf", "nerf"],
+            "metric": ["win_rate", "pick_rate", "ban_rate"] * 2,
+            "rate_before": [48.0, 10.0, 5.0, 55.0, 12.0, 8.0],
+            "rate_after": [50.5, 14.0, 7.0, 53.2, 8.8, 6.0],
+            "delta_percentage_points": [2.5, 4.0, 2.0, -1.8, -3.2, -2.0],
+            "status": ["ok"] * 6,
+        }
+    )
+    bang_b6 = pd.DataFrame(
+        {
+            "champion_name": ["Garen", "Garen", "Garen"],
+            "event_patch": ["16.2"] * 3,
+            "event_type": ["unchanged"] * 3,
+            "metric": ["win_rate", "pick_rate", "ban_rate"],
+            "rate_before": [50.0, 6.0, 4.0],
+            "rate_after": [49.9, 6.1, 3.9],
+            "delta_percentage_points": [-0.1, 0.1, -0.1],
+            "status": ["ok"] * 3,
+        }
+    )
+
+    tep_anh = VeBieuDo(df, bang_anh_huong=bang_b5, bang_doi_chung=bang_b6).ve_tat_ca(tmp_path)
+
+    assert len(tep_anh) == 11
+    assert [p.name for p in tep_anh[-3:]] == [
+        "h9_win_rate_pre_post_patch.png",
+        "h10_pick_rate_pre_post_patch.png",
+        "h11_ban_rate_pre_post_patch.png",
+    ]
+    for tep in tep_anh[-3:]:
+        assert tep.is_file() and tep.stat().st_size > 0
+        with Image.open(tep) as anh:
+            assert anh.format == "PNG"
+            dpi_x, dpi_y = anh.info.get("dpi", (0, 0))
+            assert dpi_x >= 150 and dpi_y >= 150
+
+
+def test_ve_bieu_do_thieu_mot_chi_so_patch_bo_qua_hinh_do(tmp_path: Path) -> None:
+    df = _du_lieu_mau_ve()
+    bang_b5 = pd.DataFrame(
+        {
+            "event_type": ["buff", "nerf"],
+            "metric": ["win_rate", "pick_rate"],
+            "delta_percentage_points": [1.5, -2.0],
+            "status": ["ok", "ok"],
         }
     )
 
     tep_anh = VeBieuDo(df, bang_anh_huong=bang_b5).ve_tat_ca(tmp_path)
 
-    assert len(tep_anh) == 5
-    assert tep_anh[-1].name == "b5_anh_huong_buff_nerf.png"
-    assert tep_anh[-1].is_file() and tep_anh[-1].stat().st_size > 0
+    assert len(tep_anh) == 10
+    assert [p.name for p in tep_anh[-2:]] == [
+        "h9_win_rate_pre_post_patch.png",
+        "h10_pick_rate_pre_post_patch.png",
+    ]
 

@@ -81,8 +81,8 @@ pytest -q
 |   |-- 1.0-khao-sat-ban-dau.ipynb
 |   `-- nhap_phan_tich.ipynb
 |-- ket_qua/
-|   |-- hinh/                 # 5 bieu do PNG (>= 150 dpi)
-|   |-- bang/                 # 5 bang ket qua CSV (b1..b5)
+|   |-- hinh/                 # 11 bieu do PNG (h1..h11, >= 150 dpi)
+|   |-- bang/                 # 6 bang ket qua CSV (b1..b6)
 |   |-- tom_tat.json          # tom tat so lieu chinh UTF-8
 |   `-- nhat_ky.log           # nhat ky chay gan nhat
 `-- tai_lieu/
@@ -105,8 +105,8 @@ pytest -q
 | `BoNapDuLieu` | `src/ten_goi/nap.py` | Chua hai nguon `NguonDuLieu` va ghep trai bang tran dau voi danh muc tuong theo khoa `(champion, patch)`. |
 | `LamSachDuLieu` | `src/ten_goi/lam_sach.py` | Chuan hoa chuoi va vi tri, ep kieu, loc ban ghi day du, loai trung lap va thong ke lam sach. |
 | `PhanTichDuLieu` | `src/ten_goi/phan_tich.py` | Tong hop ty le pick/ban, win rate theo lop-vi tri va do lech co cau lop tuong theo tran va giai dau. |
-| `PhanTichPatch` | `src/ten_goi/phan_tich_patch.py` | So sanh pooled `win_rate`, `pick_rate`, `ban_rate` truoc va sau su kien buff/nerf/adjustment va tong hop theo loai su kien. |
-| `VeBieuDo` | `src/ten_goi/bieu_do.py` | Ve va luu nam bieu do PNG do phan giai >= 150 dpi (gom bieu do B5 khi co bang anh huong patch) ma khong goi `plt.show()`. |
+| `PhanTichPatch` | `src/ten_goi/phan_tich_patch.py` | So sanh pooled `win_rate`, `pick_rate`, `ban_rate` truoc va sau su kien buff/nerf/adjustment, tao nhom doi chung `unchanged`, tinh bootstrap CI 95% va kiem tra hoi quy ve trung binh. |
+| `VeBieuDo` | `src/ten_goi/bieu_do.py` | Ve va luu bo 11 bieu do PNG do phan giai >= 150 dpi (`h1`..`h8` cho cau 1-4; `h9`..`h11` cho cau 5 khi co bang B5) ma khong goi `plt.show()`. |
 
 ## Quyet dinh lam sach du lieu
 
@@ -146,12 +146,16 @@ Tat ca so lieu duoi day trung khop voi `ket_qua/tom_tat.json` va `ket_qua/bang/*
    - Theo do lech tuyet doi trung binh cua ty le 6 lop (diem %): trung binh **7.48** diem %, cao nhat **20.29** diem %.
    - Tran lech xa trung binh nhat: **`LOLTMNT02_434194`** (`KeSPA Cup`) voi TVD **0.3616** (20.29 diem %); tran gan trung binh nhat: **`13100-13100_game_1`** voi TVD **0.0362**.
    - O cap giai dau (`>= 50` van, 38/42 giai dat nguong): giai lech xa nhat la **`KeSPA Cup`** (**0.0844**, 61 van), gan muc chung nhat la **`LRS`** (**0.0090**).
-5. **Bien dong win/pick/ban quanh su kien buff/nerf/adjustment** (`b5_anh_huong_buff_nerf.csv` va `b5_anh_huong_buff_nerf.png`, nguon `data/external/patch_events.csv`, mau so `pick_rate`/`ban_rate` theo so tran `games`, cua so 1 patch truoc / 1 patch sau, `min_games = 20`):
+5. **Bien dong win/pick/ban quanh su kien buff/nerf/adjustment** (`b5_anh_huong_buff_nerf.csv`, `b6_doi_chung_khong_doi.csv` va `h9`..`h11_*.png`; nguon `data/external/patch_events.csv`, mau so `pick_rate`/`ban_rate` theo so tran `games`, cua so 1 patch truoc / 1 patch sau, `min_games = 20`, bootstrap CI 95% gom 2.000 lan lay mau lap voi `seed = 420` de minh hoa do bat dinh mo ta):
    - Tong **272** su kien (**816** dong ket qua): **596** dong `ok`, **118** dong `below_min_games`, **51** dong `metric_without_data`, **51** dong `event_patch_not_in_matches` (17 su kien cua patch `16.19` khong co tran dau trong CSV).
-   - `buff`: `pick_rate` trung binh **+1.73** diem % (trung vi **+0.67**, **74.17%** tang, n=120); `ban_rate` **+1.92** diem % (trung vi **+0.21**, **60.83%** tang, n=120); `win_rate` **-1.60** diem % (trung vi **-1.28**, **42.86%** tang, n=28).
-   - `nerf`: `pick_rate` trung binh **-1.63** diem % (trung vi **-0.74**, **25.71%** tang, n=105); `ban_rate` **-1.93** diem % (trung vi **-0.65**, **33.33%** tang, n=105); `win_rate` **-0.53** diem % (trung vi **-1.58**, **44.00%** tang, n=50).
-   - `adjustment`: `pick_rate` trung binh **+0.15** diem % (n=30); `ban_rate` **-1.89** diem % (n=30); `win_rate` **+0.60** diem % (n=8).
-   - **Gioi han dien giai**: So sanh truoc/sau chi mo ta moi lien he, khong chung minh quan he nhan qua doc lap vi con chiu tac dong cua meta, giai dau, thay doi trang bi/he thong va so tran khong deu giua cac patch; mau `win_rate` co nhieu dong bi loai do thieu tran dat nguong.
+   - `buff`: `pick_rate` `3.69% -> 5.43%`, trung binh **+1.73** diem % (trung vi **+0.67**, CI 95% `[+1.11, +2.42]`, **74.17%** tang, `n=120`); `ban_rate` `2.67% -> 4.59%`, **+1.92** diem % (trung vi **+0.21**, CI 95% `[+0.96, +3.06]`, **60.83%** tang, `n=120`); `win_rate` `50.72% -> 49.12%`, **-1.60** diem % (trung vi **-1.28**, CI 95% `[-4.18, +1.29]`, **42.86%** tang, `n=28`).
+   - `nerf`: `pick_rate` `10.45% -> 8.83%`, trung binh **-1.63** diem % (trung vi **-0.74**, CI 95% `[-2.54, -0.79]`, **25.71%** tang, `n=105`); `ban_rate` `15.65% -> 13.72%`, **-1.93** diem % (trung vi **-0.65**, CI 95% `[-4.28, +0.49]`, **33.33%** tang, `n=105`); `win_rate` `51.13% -> 50.60%`, **-0.53** diem % (trung vi **-1.58**, CI 95% `[-3.11, +2.10]`, **44.00%** tang, `n=50`).
+   - `adjustment`: `pick_rate` `5.96% -> 6.10%`, **+0.15** diem % (CI 95% `[-0.75, +1.13]`, `n=30`); `ban_rate` `8.73% -> 6.84%`, **-1.89** diem % (CI 95% `[-5.73, +0.69]`, `n=30`); `win_rate` `48.29% -> 48.88%`, **+0.60** diem % (CI 95% `[-7.83, +7.38]`, `n=8`). Luu y Riot Patch Highlights gop chung buff/nerf vao `adjustment`, khong du can cu de tu tach `net buff`/`net nerf`.
+   - Doi chung `unchanged` (`b6_doi_chung_khong_doi.csv`): `pick_rate` `5.69% -> 5.68%`, **-0.01** diem % (CI 95% `[-0.12, +0.09]`, `n=2.859`); `ban_rate` `5.45% -> 5.46%`, **+0.01** diem % (CI 95% `[-0.14, +0.16]`, `n=2.859`); `win_rate` `50.12% -> 50.07%`, **-0.05** diem % (CI 95% `[-0.66, +0.53]`, `n=903`).
+   - Kiem tra tren **cung tap con `win_rate ok`**: `buff` (`n=28`) `pick_rate` **+2.41**, `ban_rate` **+2.90**, `win_rate` **-1.60**; `nerf` (`n=50`) `pick_rate` **-1.85**, `ban_rate` **-3.63**, `win_rate` **-0.53**; `adjustment` (`n=8`) `pick_rate` **-0.03**, `ban_rate` **-7.21**, `win_rate` **+0.60**; `unchanged` (`n=903`) `pick_rate` **-0.02**, `ban_rate` **+0.21**, `win_rate` **-0.05**.
+   - **Giai thich `buff / win_rate = -1.60` diem %**: Phep tinh `delta = sau - truoc` da duoc kiem chung khong sai dau; CI 95% `[-4.18, +1.29]` cat qua 0 tren mau nho (`n=28`) va chiu **hoi quy ve trung binh** ro ret: voi `win_rate` truoc patch `< 50%` thi `buff` tang **+2.67** (`n=12`), `nerf` tang **+4.41** (`n=21`), `unchanged` tang **+4.66** (`n=433`); voi `>= 50%` thi `buff` giam **-4.80** (`n=16`), `nerf` giam **-4.11** (`n=29`), `unchanged` giam **-4.39** (`n=470`).
+   - **Bo bieu do 11 hinh** (`ket_qua/hinh/`): `h1_pick_rate_theo_lop.png`, `h2_co_cau_pick_theo_giai.png`, `h3_ban_rate_theo_lop.png`, `h4_so_sanh_pick_ban_theo_lop.png`, `h5_win_rate_heatmap.png`, `h6_win_rate_theo_vi_tri.png`, `h7_do_lech_theo_giai.png`, `h8_phan_phoi_do_lech_tran.png`, `h9_win_rate_pre_post_patch.png`, `h10_pick_rate_pre_post_patch.png`, `h11_ban_rate_pre_post_patch.png`.
+   - **Gioi han dien giai**: So sanh truoc/sau va CI 95% bootstrap chi mo ta moi lien he va do phan tan mau (khong thay the kiem dinh nhan qua vi con chiu tac dong cua meta, giai dau, thay doi trang bi/he thong va so tran khong deu giua cac patch).
 
 ## Moi truong
 

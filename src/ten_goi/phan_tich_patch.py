@@ -6,6 +6,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from .cau_hinh import QuanLyCauHinh
@@ -443,56 +444,321 @@ class PhanTichPatch:
 
         return pd.DataFrame(dong_ket_qua)
 
+    def phan_tich_doi_chung(self) -> pd.DataFrame:
+        """Tao nhom doi chung `unchanged` gom cac tuong khong co su kien tai tung event patch.
+
+        Cua so truoc/sau, mau so `games`/`slots` va nguong `min_games` giong het
+        `phan_tich()` de co the doi chieu truc tiep voi `buff`, `nerf`, `adjustment`.
+
+        Tra ve:
+            Bang dong doi chung co cung luoc do cot voi `phan_tich()` va
+            `event_type == 'unchanged'`.
+        """
+        cfg = self._cau_hinh.lay("adjust_impact")
+        so_patch_truoc = int(cfg["comparison"]["patches_before"])
+        so_patch_sau = int(cfg["comparison"]["patches_after"])
+        nguong = self.nguong_van
+        cac_chi_so = list(cfg["tracked_metrics"])
+
+        cot_tran = self._cau_hinh.cot("match_id")
+        cot_tuong = self._cau_hinh.cot("champion_name")
+
+        picks, bans = self._tach_pick_ban()
+        thu_tu_patch = sorted(set(picks["_patch"].dropna()), key=_thu_tu_patch)
+        cap_co_su_kien = set(zip(self._events["champion_name"], self._events["event_patch"]))
+        cac_patch_sk = sorted(
+            set(self._events["event_patch"]) & set(thu_tu_patch),
+            key=_thu_tu_patch,
+        )
+        tat_ca_tuong = sorted(set(picks[cot_tuong].dropna()) | set(bans[cot_tuong].dropna()))
+
+        # Tien tinh so lieu theo (patch, champion) de tranh loc lai nhieu lan.
+        tong_tran_patch = picks.groupby("_patch")[cot_tran].nunique().to_dict()
+        tong_slot_pick = picks.groupby("_patch").size().to_dict()
+        tong_slot_ban = bans.groupby("_patch").size().to_dict() if not bans.empty else {}
+
+        pick_hop_le = picks.loc[picks["_result"].isin([0, 1])]
+        so_pick_tran = picks.groupby(["_patch", cot_tuong])[cot_tran].nunique().to_dict()
+        so_pick_slot = picks.groupby(["_patch", cot_tuong]).size().to_dict()
+        so_win_tran = pick_hop_le.groupby(["_patch", cot_tuong])[cot_tran].nunique().to_dict()
+        tong_win = pick_hop_le.groupby(["_patch", cot_tuong])["_result"].sum().to_dict()
+        so_ban_tran = (
+            bans.groupby(["_patch", cot_tuong])[cot_tran].nunique().to_dict()
+            if not bans.empty
+            else {}
+        )
+        so_ban_slot = (
+            bans.groupby(["_patch", cot_tuong]).size().to_dict()
+            if not bans.empty
+            else {}
+        )
+
+        # Voi cua so 1 patch, dem chinh xac; voi nhieu patch, dung tong gameid duy nhat.
+        def _dem_cua_so(
+            patches: list[str], champion: str, chi_so: str
+        ) -> tuple[float | None, int, int, int]:
+            if len(patches) == 1:
+                p = patches[0]
+                tong_tran = int(tong_tran_patch.get(p, 0))
+                if chi_so == "win_rate":
+                    n_w = int(so_win_tran.get((p, champion), 0))
+                    w_sum = float(tong_win.get((p, champion), 0.0))
+                    return (w_sum / n_w * 100.0 if n_w > 0 else None), n_w, n_w, tong_tran
+                if chi_so == "pick_rate":
+                    n_ch = int(so_pick_tran.get((p, champion), 0))
+                    if self.mau_so_pick_ban == "games":
+                        return (
+                            (n_ch / tong_tran * 100.0 if tong_tran > 0 else None),
+                            tong_tran,
+                            n_ch,
+                            tong_tran,
+                        )
+                    s_ch = int(so_pick_slot.get((p, champion), 0))
+                    s_all = int(tong_slot_pick.get(p, 0))
+                    return (
+                        (s_ch / s_all * 100.0 if s_all > 0 else None),
+                        tong_tran,
+                        n_ch,
+                        tong_tran,
+                    )
+                n_b = int(so_ban_tran.get((p, champion), 0))
+                if self.mau_so_pick_ban == "games":
+                    return (
+                        (n_b / tong_tran * 100.0 if tong_tran > 0 else None),
+                        tong_tran,
+                        n_b,
+                        tong_tran,
+                    )
+                s_b = int(so_ban_slot.get((p, champion), 0))
+                s_ball = int(tong_slot_ban.get(p, 0))
+                return (
+                    (s_b / s_ball * 100.0 if s_ball > 0 else None),
+                    tong_tran,
+                    n_b,
+                    tong_tran,
+                )
+            return self._tinh_metric_cua_so(picks, bans, patches, champion, chi_so)
+
+        dong_ra: list[dict[str, object]] = []
+        for ep in cac_patch_sk:
+            idx = thu_tu_patch.index(ep)
+            cua_so_truoc = thu_tu_patch[max(0, idx - so_patch_truoc):idx]
+            cua_so_sau = thu_tu_patch[idx:idx + so_patch_sau]
+            if len(cua_so_truoc) != so_patch_truoc or len(cua_so_sau) != so_patch_sau:
+                continue
+            for champion in tat_ca_tuong:
+                if (champion, ep) in cap_co_su_kien:
+                    continue
+                for chi_so in cac_chi_so:
+                    r_tr, n_tr, ch_tr, t_tr = _dem_cua_so(cua_so_truoc, champion, chi_so)
+                    r_sau, n_sau, ch_sau, t_sau = _dem_cua_so(cua_so_sau, champion, chi_so)
+                    if r_tr is None or r_sau is None:
+                        trang_thai = "metric_without_data"
+                    elif min(n_tr, n_sau) < nguong:
+                        trang_thai = "below_min_games"
+                    else:
+                        trang_thai = "ok"
+                    dong_ra.append({
+                        "champion_name": champion,
+                        "event_patch": ep,
+                        "event_type": "unchanged",
+                        "metric": chi_so,
+                        "denominator_mode": self.mau_so_pick_ban,
+                        "patches_before": ",".join(cua_so_truoc),
+                        "patches_after": ",".join(cua_so_sau),
+                        "games_before": n_tr,
+                        "games_after": n_sau,
+                        "champ_games_before": ch_tr,
+                        "champ_games_after": ch_sau,
+                        "total_games_before": t_tr,
+                        "total_games_after": t_sau,
+                        "rate_before": r_tr,
+                        "rate_after": r_sau,
+                        "delta_percentage_points": (
+                            r_sau - r_tr if r_tr is not None and r_sau is not None else None
+                        ),
+                        "status": trang_thai,
+                    })
+        return pd.DataFrame(dong_ra)
+
     @staticmethod
-    def tong_hop_theo_loai_su_kien(bang_anh_huong: pd.DataFrame) -> pd.DataFrame:
-        """Tong hop bien dong trung binh theo tung cap `(event_type, metric)` tren dong `ok`.
+    def _khoang_tin_cay_bootstrap(
+        gia_tri: np.ndarray,
+        seed: int = 420,
+        so_mau_lap: int = 2000,
+    ) -> tuple[float | None, float | None]:
+        """Tinh khoang tin cay 95% bootstrap cho trung binh mau mot cach tat dinh."""
+        n = len(gia_tri)
+        if n == 0:
+            return None, None
+        if n == 1:
+            v = float(gia_tri[0])
+            return v, v
+        bo_sinh = np.random.default_rng(seed)
+        mau = bo_sinh.choice(gia_tri, size=(so_mau_lap, n), replace=True).mean(axis=1)
+        thap, cao = np.quantile(mau, [0.025, 0.975])
+        return float(thap), float(cao)
+
+    @classmethod
+    def tong_hop_theo_loai_su_kien(
+        cls,
+        bang_anh_huong: pd.DataFrame,
+        bang_doi_chung: pd.DataFrame | None = None,
+        seed: int = 420,
+        so_mau_lap: int = 2000,
+        chi_cung_tap_win_rate: bool = False,
+    ) -> pd.DataFrame:
+        """Tong hop bien dong va CI 95% theo tung cap `(event_type, metric)` tren dong `ok`.
 
         Tham so:
             bang_anh_huong: bang ket qua tra ve tu `PhanTichPatch.phan_tich()`.
+            bang_doi_chung: bang nhom `unchanged` tuy chon de doi chieu.
+            seed: hat giong co dinh cho bootstrap CI 95%.
+            so_mau_lap: so lan lay mau lap bootstrap.
+            chi_cung_tap_win_rate: neu `True`, chi giu cac su kien co `win_rate` o trang thai `ok`.
 
         Tra ve:
-            Bang tom tat gom so dong tong, so dong `ok`, so dong khong dat,
-            delta trung binh/trung vi (diem %), va ty le su kien tang (%).
+            Bang tom tat gom so dong, rate truoc/sau trung binh, delta trung binh/trung vi,
+            phan vi Q1/Q3, khoang tin cay 95% bootstrap va ty le su kien tang (%).
         """
         cot_can = {"event_type", "metric", "delta_percentage_points", "status"}
         thieu = sorted(cot_can - set(bang_anh_huong.columns))
         if thieu:
             raise ThieuCotError(f"Bang anh huong patch thieu cot: {thieu}")
 
-        if bang_anh_huong.empty:
-            return pd.DataFrame(
-                columns=[
-                    "event_type",
-                    "metric",
-                    "so_dong_tong",
-                    "so_dong_ok",
-                    "so_dong_khong_dat",
-                    "delta_trung_binh_pp",
-                    "delta_trung_vi_pp",
-                    "ty_le_tang_pct",
-                ]
+        cac_bang = [bang_anh_huong]
+        if bang_doi_chung is not None and not bang_doi_chung.empty:
+            cac_bang.append(bang_doi_chung)
+        gop = pd.concat(cac_bang, ignore_index=True)
+
+        cot_ra = [
+            "event_type",
+            "metric",
+            "so_dong_tong",
+            "so_dong_ok",
+            "so_dong_khong_dat",
+            "rate_before_tb",
+            "rate_after_tb",
+            "delta_trung_binh_pp",
+            "delta_trung_vi_pp",
+            "iqr_25_pp",
+            "iqr_75_pp",
+            "ci95_thap_pp",
+            "ci95_cao_pp",
+            "ty_le_tang_pct",
+        ]
+        if gop.empty:
+            return pd.DataFrame(columns=cot_ra)
+
+        if chi_cung_tap_win_rate and {"champion_name", "event_patch"}.issubset(gop.columns):
+            khoa_ok = set(
+                gop.loc[
+                    gop["metric"].eq("win_rate") & gop["status"].eq("ok"),
+                    ["champion_name", "event_patch", "event_type"],
+                ].itertuples(index=False, name=None)
             )
+            giu = [
+                tuple(x) in khoa_ok
+                for x in gop[["champion_name", "event_patch", "event_type"]].itertuples(
+                    index=False, name=None
+                )
+            ]
+            gop = gop.loc[giu].copy()
+            if gop.empty:
+                return pd.DataFrame(columns=cot_ra)
 
         ket_qua: list[dict[str, object]] = []
-        for (loai, chi_so), nhom in bang_anh_huong.groupby(
-            ["event_type", "metric"], sort=True
+        for idx, ((loai, chi_so), nhom) in enumerate(
+            gop.groupby(["event_type", "metric"], sort=True)
         ):
             hop_le = nhom.loc[
                 nhom["status"].eq("ok") & nhom["delta_percentage_points"].notna()
             ]
             delta = pd.to_numeric(hop_le["delta_percentage_points"], errors="coerce").dropna()
-            so_ok = int(len(delta))
+            mang = delta.to_numpy(dtype=float)
+            so_ok = int(len(mang))
+            ci_thap, ci_cao = cls._khoang_tin_cay_bootstrap(
+                mang, seed=seed + idx, so_mau_lap=so_mau_lap
+            )
+            r_tr = (
+                pd.to_numeric(hop_le["rate_before"], errors="coerce").mean()
+                if "rate_before" in hop_le.columns and so_ok > 0
+                else None
+            )
+            r_sau = (
+                pd.to_numeric(hop_le["rate_after"], errors="coerce").mean()
+                if "rate_after" in hop_le.columns and so_ok > 0
+                else None
+            )
             ket_qua.append({
                 "event_type": str(loai),
                 "metric": str(chi_so),
                 "so_dong_tong": int(len(nhom)),
                 "so_dong_ok": so_ok,
                 "so_dong_khong_dat": int(len(nhom) - so_ok),
-                "delta_trung_binh_pp": float(delta.mean()) if so_ok > 0 else None,
-                "delta_trung_vi_pp": float(delta.median()) if so_ok > 0 else None,
-                "ty_le_tang_pct": float((delta > 0).mean() * 100.0) if so_ok > 0 else None,
+                "rate_before_tb": float(r_tr) if r_tr is not None and pd.notna(r_tr) else None,
+                "rate_after_tb": float(r_sau) if r_sau is not None and pd.notna(r_sau) else None,
+                "delta_trung_binh_pp": float(np.mean(mang)) if so_ok > 0 else None,
+                "delta_trung_vi_pp": float(np.median(mang)) if so_ok > 0 else None,
+                "iqr_25_pp": float(np.quantile(mang, 0.25)) if so_ok > 0 else None,
+                "iqr_75_pp": float(np.quantile(mang, 0.75)) if so_ok > 0 else None,
+                "ci95_thap_pp": ci_thap,
+                "ci95_cao_pp": ci_cao,
+                "ty_le_tang_pct": float(np.mean(mang > 0) * 100.0) if so_ok > 0 else None,
             })
 
+        return pd.DataFrame(ket_qua, columns=cot_ra)
+
+    @staticmethod
+    def kiem_tra_hoi_quy_trung_binh(
+        bang_anh_huong: pd.DataFrame,
+        bang_doi_chung: pd.DataFrame | None = None,
+    ) -> pd.DataFrame:
+        """Tach cac dong win_rate `ok` theo nguong `rate_before < 50%` va `>= 50%`.
+
+        Tham so:
+            bang_anh_huong: bang B5 tu `PhanTichPatch.phan_tich()`.
+            bang_doi_chung: bang doi chung `unchanged` tuy chon.
+
+        Tra ve:
+            Bang mo ta hien tuong hoi quy ve trung binh cho tung nhom su kien.
+        """
+        cac_bang = [bang_anh_huong]
+        if bang_doi_chung is not None and not bang_doi_chung.empty:
+            cac_bang.append(bang_doi_chung)
+        gop = pd.concat(cac_bang, ignore_index=True)
+        wr = gop.loc[
+            gop["metric"].eq("win_rate")
+            & gop["status"].eq("ok")
+            & gop["rate_before"].notna()
+            & gop["delta_percentage_points"].notna()
+        ].copy()
+        if wr.empty:
+            return pd.DataFrame(
+                columns=[
+                    "event_type",
+                    "nhom_win_truoc",
+                    "so_dong",
+                    "win_truoc_tb",
+                    "delta_tb_pp",
+                    "delta_trung_vi_pp",
+                ]
+            )
+        wr["nhom_win_truoc"] = np.where(
+            pd.to_numeric(wr["rate_before"]) < 50.0,
+            "< 50%",
+            ">= 50%",
+        )
+        ket_qua: list[dict[str, object]] = []
+        for (loai, nhom_wr), sub in wr.groupby(["event_type", "nhom_win_truoc"], sort=True):
+            ket_qua.append({
+                "event_type": str(loai),
+                "nhom_win_truoc": str(nhom_wr),
+                "so_dong": int(len(sub)),
+                "win_truoc_tb": float(pd.to_numeric(sub["rate_before"]).mean()),
+                "delta_tb_pp": float(pd.to_numeric(sub["delta_percentage_points"]).mean()),
+                "delta_trung_vi_pp": float(pd.to_numeric(sub["delta_percentage_points"]).median()),
+            })
         return pd.DataFrame(ket_qua)
 
 

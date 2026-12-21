@@ -162,11 +162,17 @@ visualization:
     width: 10
     height: 6
   charts:
-    pick_ban_by_class: bar
-    win_rate_by_position: heatmap
-    match_deviation_distribution: hist
+    pick_rate: barh
+    pick_composition_by_league: stacked_bar
+    ban_rate: barh
+    pick_ban_comparison: bar
+    win_rate_heatmap: heatmap
+    win_rate_by_position: bar
     league_deviation: bar
-    adjust_impact: bar
+    match_deviation_distribution: hist
+    win_rate_pre_post_patch: boxplot
+    pick_rate_pre_post_patch: boxplot
+    ban_rate_pre_post_patch: boxplot
 
 logging:
   level: INFO

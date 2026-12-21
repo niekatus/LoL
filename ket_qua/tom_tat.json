@@ -90,24 +90,32 @@
     "do_lech_tran_mad_cao_nhat": 20.29
   },
   "hinh": [
-    "ket_qua/hinh/b1_ty_le_chon_cam_theo_lop.png",
-    "ket_qua/hinh/b2_ty_le_thang_theo_lop_vi_tri.png",
-    "ket_qua/hinh/b3_phan_bo_do_lech_co_cau_tran.png",
-    "ket_qua/hinh/b4_do_lech_co_cau_giai.png",
-    "ket_qua/hinh/b5_anh_huong_buff_nerf.png"
+    "ket_qua/hinh/h1_pick_rate_theo_lop.png",
+    "ket_qua/hinh/h2_co_cau_pick_theo_giai.png",
+    "ket_qua/hinh/h3_ban_rate_theo_lop.png",
+    "ket_qua/hinh/h4_so_sanh_pick_ban_theo_lop.png",
+    "ket_qua/hinh/h5_win_rate_heatmap.png",
+    "ket_qua/hinh/h6_win_rate_theo_vi_tri.png",
+    "ket_qua/hinh/h7_do_lech_theo_giai.png",
+    "ket_qua/hinh/h8_phan_phoi_do_lech_tran.png",
+    "ket_qua/hinh/h9_win_rate_pre_post_patch.png",
+    "ket_qua/hinh/h10_pick_rate_pre_post_patch.png",
+    "ket_qua/hinh/h11_ban_rate_pre_post_patch.png"
   ],
   "bang": [
     "ket_qua/bang/b1_ty_le_chon_cam_theo_lop.csv",
     "ket_qua/bang/b2_ty_le_thang_theo_lop_vi_tri.csv",
     "ket_qua/bang/b3_do_lech_co_cau_giai.csv",
     "ket_qua/bang/b4_do_lech_co_cau_tran.csv",
-    "ket_qua/bang/b5_anh_huong_buff_nerf.csv"
+    "ket_qua/bang/b5_anh_huong_buff_nerf.csv",
+    "ket_qua/bang/b6_doi_chung_khong_doi.csv"
   ],
   "seed": 420,
   "phien_ban_python": "3.13.9",
-  "thoi_gian_chay_giay": 44.89,
+  "thoi_gian_chay_giay": 67.42,
   "phan_tich_buff_nerf": {
     "tep_bang": "ket_qua/bang/b5_anh_huong_buff_nerf.csv",
+    "tep_doi_chung": "ket_qua/bang/b6_doi_chung_khong_doi.csv",
     "nguon_su_kien": "csv",
     "duong_dan_nguon_su_kien": "data/external/patch_events.csv",
     "mau_so_pick_ban": "games",
@@ -124,67 +132,320 @@
       "adjustment_ban_rate": {
         "so_dong_ok": 30,
         "so_dong_khong_dat": 1,
+        "rate_before_tb": 8.73,
+        "rate_after_tb": 6.84,
         "delta_trung_binh_pp": -1.89,
         "delta_trung_vi_pp": 0.0,
+        "ci95_thap_pp": -5.73,
+        "ci95_cao_pp": 0.69,
         "ty_le_tang_pct": 30.0
       },
       "adjustment_pick_rate": {
         "so_dong_ok": 30,
         "so_dong_khong_dat": 1,
+        "rate_before_tb": 5.96,
+        "rate_after_tb": 6.1,
         "delta_trung_binh_pp": 0.15,
         "delta_trung_vi_pp": 0.1,
+        "ci95_thap_pp": -0.75,
+        "ci95_cao_pp": 1.13,
         "ty_le_tang_pct": 56.67
       },
       "adjustment_win_rate": {
         "so_dong_ok": 8,
         "so_dong_khong_dat": 23,
+        "rate_before_tb": 48.29,
+        "rate_after_tb": 48.88,
         "delta_trung_binh_pp": 0.6,
         "delta_trung_vi_pp": 4.43,
+        "ci95_thap_pp": -7.83,
+        "ci95_cao_pp": 7.38,
         "ty_le_tang_pct": 75.0
       },
       "buff_ban_rate": {
         "so_dong_ok": 120,
         "so_dong_khong_dat": 10,
+        "rate_before_tb": 2.67,
+        "rate_after_tb": 4.59,
         "delta_trung_binh_pp": 1.92,
         "delta_trung_vi_pp": 0.21,
+        "ci95_thap_pp": 0.96,
+        "ci95_cao_pp": 3.06,
         "ty_le_tang_pct": 60.83
       },
       "buff_pick_rate": {
         "so_dong_ok": 120,
         "so_dong_khong_dat": 10,
+        "rate_before_tb": 3.69,
+        "rate_after_tb": 5.43,
         "delta_trung_binh_pp": 1.73,
         "delta_trung_vi_pp": 0.67,
+        "ci95_thap_pp": 1.11,
+        "ci95_cao_pp": 2.42,
         "ty_le_tang_pct": 74.17
       },
       "buff_win_rate": {
         "so_dong_ok": 28,
         "so_dong_khong_dat": 102,
+        "rate_before_tb": 50.72,
+        "rate_after_tb": 49.12,
         "delta_trung_binh_pp": -1.6,
         "delta_trung_vi_pp": -1.28,
+        "ci95_thap_pp": -4.18,
+        "ci95_cao_pp": 1.29,
         "ty_le_tang_pct": 42.86
       },
       "nerf_ban_rate": {
         "so_dong_ok": 105,
         "so_dong_khong_dat": 6,
+        "rate_before_tb": 15.65,
+        "rate_after_tb": 13.72,
         "delta_trung_binh_pp": -1.93,
         "delta_trung_vi_pp": -0.65,
+        "ci95_thap_pp": -4.28,
+        "ci95_cao_pp": 0.49,
         "ty_le_tang_pct": 33.33
       },
       "nerf_pick_rate": {
         "so_dong_ok": 105,
         "so_dong_khong_dat": 6,
+        "rate_before_tb": 10.45,
+        "rate_after_tb": 8.83,
         "delta_trung_binh_pp": -1.63,
         "delta_trung_vi_pp": -0.74,
+        "ci95_thap_pp": -2.54,
+        "ci95_cao_pp": -0.79,
         "ty_le_tang_pct": 25.71
       },
       "nerf_win_rate": {
         "so_dong_ok": 50,
         "so_dong_khong_dat": 61,
+        "rate_before_tb": 51.13,
+        "rate_after_tb": 50.6,
         "delta_trung_binh_pp": -0.53,
         "delta_trung_vi_pp": -1.58,
+        "ci95_thap_pp": -3.11,
+        "ci95_cao_pp": 2.1,
         "ty_le_tang_pct": 44.0
+      },
+      "unchanged_ban_rate": {
+        "so_dong_ok": 2859,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 5.45,
+        "rate_after_tb": 5.46,
+        "delta_trung_binh_pp": 0.01,
+        "delta_trung_vi_pp": 0.0,
+        "ci95_thap_pp": -0.14,
+        "ci95_cao_pp": 0.16,
+        "ty_le_tang_pct": 41.34
+      },
+      "unchanged_pick_rate": {
+        "so_dong_ok": 2859,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 5.69,
+        "rate_after_tb": 5.68,
+        "delta_trung_binh_pp": -0.01,
+        "delta_trung_vi_pp": 0.0,
+        "ci95_thap_pp": -0.12,
+        "ci95_cao_pp": 0.09,
+        "ty_le_tang_pct": 44.21
+      },
+      "unchanged_win_rate": {
+        "so_dong_ok": 903,
+        "so_dong_khong_dat": 1956,
+        "rate_before_tb": 50.12,
+        "rate_after_tb": 50.07,
+        "delta_trung_binh_pp": -0.05,
+        "delta_trung_vi_pp": 0.0,
+        "ci95_thap_pp": -0.66,
+        "ci95_cao_pp": 0.53,
+        "ty_le_tang_pct": 49.83
       }
     },
-    "dien_giai": "So sanh truoc/sau theo patch mang tinh mo ta, khong khang dinh quan he nhan qua. Su kien lay tu CSV patch notes chinh thuc Riot Games (bo qua 16.01 do thay doi he thong toan game); pick/ban rate tinh theo so tran co tuong / tong so tran."
+    "tong_hop_cung_tap_win_rate": {
+      "adjustment_ban_rate": {
+        "so_dong_ok": 8,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 30.05,
+        "rate_after_tb": 22.84,
+        "delta_trung_binh_pp": -7.21,
+        "delta_trung_vi_pp": -1.18,
+        "ci95_thap_pp": -20.4,
+        "ci95_cao_pp": 2.39,
+        "ty_le_tang_pct": 37.5
+      },
+      "adjustment_pick_rate": {
+        "so_dong_ok": 8,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 19.63,
+        "rate_after_tb": 19.6,
+        "delta_trung_binh_pp": -0.03,
+        "delta_trung_vi_pp": -1.13,
+        "ci95_thap_pp": -2.87,
+        "ci95_cao_pp": 3.38,
+        "ty_le_tang_pct": 37.5
+      },
+      "adjustment_win_rate": {
+        "so_dong_ok": 8,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 48.29,
+        "rate_after_tb": 48.88,
+        "delta_trung_binh_pp": 0.6,
+        "delta_trung_vi_pp": 4.43,
+        "ci95_thap_pp": -7.83,
+        "ci95_cao_pp": 7.38,
+        "ty_le_tang_pct": 75.0
+      },
+      "buff_ban_rate": {
+        "so_dong_ok": 28,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 8.04,
+        "rate_after_tb": 10.94,
+        "delta_trung_binh_pp": 2.9,
+        "delta_trung_vi_pp": 1.7,
+        "ci95_thap_pp": 0.42,
+        "ci95_cao_pp": 5.92,
+        "ty_le_tang_pct": 75.0
+      },
+      "buff_pick_rate": {
+        "so_dong_ok": 28,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 11.23,
+        "rate_after_tb": 13.64,
+        "delta_trung_binh_pp": 2.41,
+        "delta_trung_vi_pp": 1.72,
+        "ci95_thap_pp": 1.05,
+        "ci95_cao_pp": 3.73,
+        "ty_le_tang_pct": 78.57
+      },
+      "buff_win_rate": {
+        "so_dong_ok": 28,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 50.72,
+        "rate_after_tb": 49.12,
+        "delta_trung_binh_pp": -1.6,
+        "delta_trung_vi_pp": -1.28,
+        "ci95_thap_pp": -4.18,
+        "ci95_cao_pp": 1.29,
+        "ty_le_tang_pct": 42.86
+      },
+      "nerf_ban_rate": {
+        "so_dong_ok": 50,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 25.38,
+        "rate_after_tb": 21.75,
+        "delta_trung_binh_pp": -3.63,
+        "delta_trung_vi_pp": -2.7,
+        "ci95_thap_pp": -6.2,
+        "ci95_cao_pp": -1.16,
+        "ty_le_tang_pct": 32.0
+      },
+      "nerf_pick_rate": {
+        "so_dong_ok": 50,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 16.07,
+        "rate_after_tb": 14.21,
+        "delta_trung_binh_pp": -1.85,
+        "delta_trung_vi_pp": -1.49,
+        "ci95_thap_pp": -2.85,
+        "ci95_cao_pp": -0.96,
+        "ty_le_tang_pct": 24.0
+      },
+      "nerf_win_rate": {
+        "so_dong_ok": 50,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 51.13,
+        "rate_after_tb": 50.6,
+        "delta_trung_binh_pp": -0.53,
+        "delta_trung_vi_pp": -1.58,
+        "ci95_thap_pp": -3.11,
+        "ci95_cao_pp": 2.1,
+        "ty_le_tang_pct": 44.0
+      },
+      "unchanged_ban_rate": {
+        "so_dong_ok": 903,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 13.69,
+        "rate_after_tb": 13.89,
+        "delta_trung_binh_pp": 0.21,
+        "delta_trung_vi_pp": -0.03,
+        "ci95_thap_pp": -0.09,
+        "ci95_cao_pp": 0.51,
+        "ty_le_tang_pct": 49.83
+      },
+      "unchanged_pick_rate": {
+        "so_dong_ok": 903,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 14.11,
+        "rate_after_tb": 14.09,
+        "delta_trung_binh_pp": -0.02,
+        "delta_trung_vi_pp": -0.2,
+        "ci95_thap_pp": -0.23,
+        "ci95_cao_pp": 0.2,
+        "ty_le_tang_pct": 46.84
+      },
+      "unchanged_win_rate": {
+        "so_dong_ok": 903,
+        "so_dong_khong_dat": 0,
+        "rate_before_tb": 50.12,
+        "rate_after_tb": 50.07,
+        "delta_trung_binh_pp": -0.05,
+        "delta_trung_vi_pp": 0.0,
+        "ci95_thap_pp": -0.66,
+        "ci95_cao_pp": 0.53,
+        "ty_le_tang_pct": 49.83
+      }
+    },
+    "hoi_quy_ve_trung_binh": {
+      "adjustment_duoi50": {
+        "so_dong": 5,
+        "win_truoc_tb": 44.54,
+        "delta_tb_pp": 7.43,
+        "delta_trung_vi_pp": 6.12
+      },
+      "adjustment_tren50": {
+        "so_dong": 3,
+        "win_truoc_tb": 54.53,
+        "delta_tb_pp": -10.79,
+        "delta_trung_vi_pp": -15.48
+      },
+      "buff_duoi50": {
+        "so_dong": 12,
+        "win_truoc_tb": 43.81,
+        "delta_tb_pp": 2.67,
+        "delta_trung_vi_pp": 3.08
+      },
+      "buff_tren50": {
+        "so_dong": 16,
+        "win_truoc_tb": 55.9,
+        "delta_tb_pp": -4.8,
+        "delta_trung_vi_pp": -5.33
+      },
+      "nerf_duoi50": {
+        "so_dong": 21,
+        "win_truoc_tb": 44.46,
+        "delta_tb_pp": 4.41,
+        "delta_trung_vi_pp": 1.32
+      },
+      "nerf_tren50": {
+        "so_dong": 29,
+        "win_truoc_tb": 55.97,
+        "delta_tb_pp": -4.11,
+        "delta_trung_vi_pp": -4.97
+      },
+      "unchanged_duoi50": {
+        "so_dong": 433,
+        "win_truoc_tb": 44.24,
+        "delta_tb_pp": 4.66,
+        "delta_trung_vi_pp": 4.58
+      },
+      "unchanged_tren50": {
+        "so_dong": 470,
+        "win_truoc_tb": 55.55,
+        "delta_tb_pp": -4.39,
+        "delta_trung_vi_pp": -4.04
+      }
+    },
+    "dien_giai": "So sanh truoc/sau theo patch mang tinh mo ta, khong khang dinh quan he nhan qua. Su kien lay tu CSV patch notes chinh thuc Riot Games (bo qua 16.01 do thay doi he thong toan game); pick/ban rate tinh theo so tran co tuong / tong so tran; kem nhom doi chung unchanged va khoang tin cay 95% bootstrap."
   }
 }

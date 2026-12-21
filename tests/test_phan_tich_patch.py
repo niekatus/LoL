@@ -274,3 +274,82 @@ def test_phan_tich_patch_ca_bien_va_cau_hinh_mau_so(tmp_path: Path) -> None:
 
     with pytest.raises(CauHinhError):
         _tao_cau_hinh_tam(tmp_path / "bad_cfg", mau_so_pick_ban="invalid")
+
+
+def test_phan_tich_doi_chung_va_bootstrap_ci(tmp_path: Path) -> None:
+    cfg = _tao_cau_hinh_tam(tmp_path, min_games=10)
+    df = _du_lieu_hai_patch()
+    events = pd.DataFrame({
+        "champion_name": ["Ahri"],
+        "event_patch": ["16.02"],
+        "event_type": ["buff"],
+    })
+
+    bo_pt = PhanTichPatch(df, events, cau_hinh=cfg)
+    b5 = bo_pt.phan_tich()
+    b6 = bo_pt.phan_tich_doi_chung()
+
+    assert not b6.empty
+    assert set(b6["event_type"]) == {"unchanged"}
+    assert "Ahri" not in set(b6["champion_name"])
+    assert "Lux" in set(b6["champion_name"])
+    assert set(b6.columns) == set(b5.columns)
+
+    tom_tat_1 = PhanTichPatch.tong_hop_theo_loai_su_kien(
+        b5, bang_doi_chung=b6, seed=420, so_mau_lap=400
+    )
+    tom_tat_2 = PhanTichPatch.tong_hop_theo_loai_su_kien(
+        b5, bang_doi_chung=b6, seed=420, so_mau_lap=400
+    )
+    pd.testing.assert_frame_equal(tom_tat_1, tom_tat_2)
+    assert {"unchanged", "buff"} <= set(tom_tat_1["event_type"])
+
+    for dong in tom_tat_1.loc[tom_tat_1["so_dong_ok"] > 0].itertuples(index=False):
+        assert dong.ci95_thap_pp <= dong.delta_trung_binh_pp <= dong.ci95_cao_pp
+        assert dong.rate_before_tb is not None
+        assert dong.rate_after_tb is not None
+
+
+def test_tong_hop_cung_tap_win_rate_va_hoi_quy_trung_binh() -> None:
+    b5 = pd.DataFrame({
+        "champion_name": ["A", "A", "A", "B", "B", "B", "C", "C", "C"],
+        "event_patch": ["16.2"] * 9,
+        "event_type": ["buff"] * 6 + ["nerf"] * 3,
+        "metric": ["win_rate", "pick_rate", "ban_rate"] * 3,
+        "rate_before": [44.0, 10.0, 5.0, 50.0, 20.0, 15.0, 58.0, 30.0, 25.0],
+        "rate_after": [48.0, 12.0, 7.0, 48.0, 28.0, 25.0, 54.0, 26.0, 20.0],
+        "delta_percentage_points": [4.0, 2.0, 2.0, -2.0, 8.0, 10.0, -4.0, -4.0, -5.0],
+        "status": ["ok", "ok", "ok", "below_min_games", "ok", "ok", "ok", "ok", "ok"],
+    })
+    b6 = pd.DataFrame({
+        "champion_name": ["D"],
+        "event_patch": ["16.2"],
+        "event_type": ["unchanged"],
+        "metric": ["win_rate"],
+        "rate_before": [45.0],
+        "rate_after": [49.0],
+        "delta_percentage_points": [4.0],
+        "status": ["ok"],
+    })
+
+    cung_tap = PhanTichPatch.tong_hop_theo_loai_su_kien(
+        b5, chi_cung_tap_win_rate=True, seed=420, so_mau_lap=200
+    )
+    buff_pick = cung_tap.loc[
+        (cung_tap["event_type"] == "buff") & (cung_tap["metric"] == "pick_rate")
+    ].iloc[0]
+    assert buff_pick["so_dong_ok"] == 1
+    assert buff_pick["delta_trung_binh_pp"] == pytest.approx(2.0)
+
+    hoi_quy = PhanTichPatch.kiem_tra_hoi_quy_trung_binh(b5, bang_doi_chung=b6)
+    buff_duoi = hoi_quy.loc[
+        (hoi_quy["event_type"] == "buff") & (hoi_quy["nhom_win_truoc"] == "< 50%")
+    ].iloc[0]
+    nerf_tren = hoi_quy.loc[
+        (hoi_quy["event_type"] == "nerf") & (hoi_quy["nhom_win_truoc"] == ">= 50%")
+    ].iloc[0]
+    doi_chung = hoi_quy.loc[hoi_quy["event_type"] == "unchanged"].iloc[0]
+    assert buff_duoi["delta_tb_pp"] == pytest.approx(4.0)
+    assert nerf_tren["delta_tb_pp"] == pytest.approx(-4.0)
+    assert doi_chung["nhom_win_truoc"] == "< 50%"
+    assert doi_chung["delta_tb_pp"] == pytest.approx(4.0)

@@ -96,3 +96,7 @@ Gồm **20 tệp JSON** theo từng phiên bản từ `15.24.1` đến `16.20.1`
 | `delta_percentage_points` | Số thực | Điểm phần trăm | `[-100, 100]` | Mức thay đổi `rate_after - rate_before` |
 | `status` | Chuỗi | Không | `{'ok', 'below_min_games', 'metric_without_data', 'insufficient_patch_window', 'event_patch_not_in_matches'}` | Trạng thái chất lượng phép so sánh |
 
+### `ket_qua/bang/b6_doi_chung_khong_doi.csv` (8.577 dòng = 2.859 cặp tướng-patch không có sự kiện × 3 chỉ số)
+
+Sử dụng cùng lược đồ cột với `b5_anh_huong_buff_nerf.csv` nhưng mang `event_type = 'unchanged'`. Bảng này làm nhóm đối chứng cùng cửa sổ patch (`patches_before = 1`, `patches_after = 1`), cùng mẫu số `games` và cùng ngưỡng `min_games = 20`, dùng để đối chiếu trực tiếp với `buff`, `nerf`, `adjustment` trên các biểu đồ `h9`–`h11` và trong `ket_qua/tom_tat.json` (`2.859` dòng `ok` cho `pick_rate`/`ban_rate`, `903` dòng `ok` cho `win_rate`).
+
