@@ -1,7 +1,14 @@
 project:
   name: lol_pro_2026_analysis
   season: 2026
-  description: Analysis of champion class pick/ban/win rates and patch impacts
+  group: ""
+  members: []
+  question: >-
+    Trong du lieu thi dau LoL Esports nam 2026, moi lop tuong chiem bao nhieu phan tram
+    luot chon va luot cam, ty le thang cua cac lop o tung vi tri ra sao, cac tran dau lech
+    co cau lop tuong so voi trung binh the nao, va su kien buff/nerf theo patch lien he ra sao
+    toi ty le thang, chon va cam cua tuong?
+  description: Analysis of champion class pick/ban/win rates, deviation, and patch buff/nerf impacts
 
 paths:
   raw_data: data/raw/2026_LoL_esports_match_data_from_OraclesElixir.csv
@@ -36,6 +43,7 @@ column_mapping:
   champion_class_1: tag_1
   champion_class_2: tag_2
   match_date: date
+  completeness: datacompleteness
 
 data_join:
   champion_key: champion
@@ -50,11 +58,26 @@ data_join:
 
 cleaning:
   drop_duplicate_matches: true
+  only_complete_matches: true
+  complete_value: complete
   report_missing_values: true
   normalize_champion_names: true
   validate_patch: true
   validate_position: true
   preserve_raw_data: true
+  valid_positions: [top, jng, mid, bot, sup, team]
+  position_aliases:
+    top: top
+    jng: jng
+    jungle: jng
+    jg: jng
+    mid: mid
+    middle: mid
+    bot: bot
+    adc: bot
+    sup: sup
+    support: sup
+    team: team
 
 analysis:
   random_seed: 420
@@ -93,17 +116,44 @@ analysis:
     min_games: 50
     rank_most_deviant_leagues: true
 
-  adjust_impact:
+  match_composition_deviation:
     enabled: true
-    group_by: [champion_name, patch]
-    patch_events: [buff, nerf, adjustment]
-    tracked_metrics: [win_rate, pick_rate, ban_rate]
-    comparison_method: pre_vs_post_patch
+    comparison_level: match_vs_full_season
+    group_by: [gameid]
+    distribution: pick_share_by_champion_class
+    metric: total_variation_distance
+    formula: "0.5 * sum(abs(p_match - p_season))"
+    unit: range_0_to_1
+    histogram_bins: 20
+
+adjust_impact:
+  enabled: true
+
+  event_source:
+    path: data/external/patch_events.csv
+    format: csv
+
+  patch_events:
+    - buff
+    - nerf
+    - adjustment
+
+  tracked_metrics:
+    - win_rate
+    - pick_rate
+    - ban_rate
+
+  comparison:
+    method: pre_vs_post_patch
     patches_before: 1
     patches_after: 1
-    warning: >-
-      Pre-post comparison describes changes and associations; do not automatically conclude
-      that buffs/nerfs are the sole cause due to meta shifts, leagues, and sample size.
+    min_games: 20
+    pick_ban_denominator: games
+
+  grouping:
+    - champion_name
+    - event_patch
+    - event_type
 
 visualization:
   format: png
@@ -112,11 +162,11 @@ visualization:
     width: 10
     height: 6
   charts:
-    pick_rate: bar
-    ban_rate: bar
+    pick_ban_by_class: bar
     win_rate_by_position: heatmap
-    pick_composition_deviation: bar
-    adjust_impact: line
+    match_deviation_distribution: hist
+    league_deviation: bar
+    adjust_impact: bar
 
 logging:
   level: INFO

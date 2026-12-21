@@ -20,14 +20,31 @@ MUC_BAT_BUOC = {
                        "champion_class_2", "match_date"],
     "data_join": ["champion_key", "patch_key", "join_type"],
     "analysis": ["random_seed", "pick_rate", "ban_rate", "win_rate_by_position",
-                 "pick_composition_deviation", "adjust_impact"],
+                 "pick_composition_deviation", "match_composition_deviation"],
+    "adjust_impact": ["enabled", "event_source", "patch_events", "tracked_metrics",
+                      "comparison", "grouping"],
     "visualization": ["format", "dpi", "figsize", "charts"],
 }
 SU_KIEN_HOP_LE = {"buff", "nerf", "adjustment"}
 CHI_SO_HOP_LE = {"win_rate", "pick_rate", "ban_rate"}
-LOAI_BIEU_DO_HOP_LE = {"bar", "line", "heatmap"}
+MAU_SO_PICK_BAN_HOP_LE = {"games", "slots"}
+LOAI_BIEU_DO_HOP_LE = {"bar", "line", "heatmap", "hist"}
 SO_BIEU_DO_TOI_DA = 5
 DPI_TOI_THIEU = 150
+VI_TRI_HOP_LE_MAC_DINH = {"top", "jng", "mid", "bot", "sup", "team"}
+ANH_XA_VI_TRI_MAC_DINH = {
+    "top": "top",
+    "jng": "jng",
+    "jungle": "jng",
+    "jg": "jng",
+    "mid": "mid",
+    "middle": "mid",
+    "bot": "bot",
+    "adc": "bot",
+    "sup": "sup",
+    "support": "sup",
+    "team": "team",
+}
 
 
 @dataclass(frozen=True)
@@ -58,15 +75,34 @@ class QuanLyCauHinh:
         """
         self.duong_dan = Path(duong_dan)
         if not self.duong_dan.is_file():
-            raise CauHinhError(f"Configuration file not found: {self.duong_dan}")
+            raise CauHinhError(f"Khong tim thay tep cau hinh: {self.duong_dan}")
         try:
             noi_dung = yaml.safe_load(self.duong_dan.read_text(encoding="utf-8"))
         except (OSError, yaml.YAMLError) as exc:
-            raise CauHinhError(f"Cannot read {self.duong_dan}: {exc}") from exc
+            raise CauHinhError(f"Khong doc duoc {self.duong_dan}: {exc}") from exc
         if not isinstance(noi_dung, dict):
-            raise CauHinhError(f"{self.duong_dan}: YAML content must be a mapping")
+            raise CauHinhError(f"{self.duong_dan}: noi dung YAML phai la anh xa (mapping)")
         self._noi_dung: dict[str, Any] = noi_dung
         self._kiem_tra()
+
+    def __repr__(self) -> str:
+        """Tra ve chuoi mo ta tep cau hinh dang su dung."""
+        return f"QuanLyCauHinh({str(self.duong_dan)!r})"
+
+    @classmethod
+    def mac_dinh(cls) -> QuanLyCauHinh:
+        """Doc tep cau_hinh.yaml o thu muc hien hanh hoac thu muc goc du an.
+
+        Tra ve:
+            Doi tuong QuanLyCauHinh da kiem tra hop le.
+
+        Ngoai le:
+            CauHinhError: khi khong tim thay hoac tep cau hinh khong hop le.
+        """
+        tep_hien_hanh = Path("cau_hinh.yaml")
+        if tep_hien_hanh.is_file():
+            return cls(tep_hien_hanh)
+        return cls(Path(__file__).resolve().parents[2] / "cau_hinh.yaml")
 
     # ------------------------------------------------------------------ validation
     def _loi(self, thong_bao: str) -> CauHinhError:
@@ -115,7 +151,7 @@ class QuanLyCauHinh:
                                 f"paths.{khoa_paths}; keep one value in both places")
 
     def _kiem_tra_gia_tri(self) -> None:
-        """Kiem tra kieu du lieu, pham vi va gia tri hop le cua cac thiet lap phan tich va bieu do."""
+        """Kiem tra kieu du lieu, pham vi va gia tri hop le cua cac thiet lap phan tich."""
         nd = self._noi_dung
         for ten, gia_tri in (("project.season", nd["project"]["season"]),
                              ("analysis.random_seed", nd["analysis"]["random_seed"])):
@@ -135,17 +171,38 @@ class QuanLyCauHinh:
             if loai not in LOAI_BIEU_DO_HOP_LE:
                 raise self._loi(f"visualization.charts.{ten}: '{loai}' is not one of "
                                 f"{sorted(LOAI_BIEU_DO_HOP_LE)}")
-        ap = nd["analysis"]["adjust_impact"]
+        ap = nd["adjust_impact"]
+        if not isinstance(ap["enabled"], bool):
+            raise self._loi("adjust_impact.enabled must be boolean")
+        nguon_su_kien = ap["event_source"]
+        if not isinstance(nguon_su_kien, dict):
+            raise self._loi("adjust_impact.event_source must be a mapping")
+        self._kiem_tra_duong_dan("adjust_impact.event_source.path", nguon_su_kien.get("path"))
+        if nguon_su_kien.get("format") != "csv":
+            raise self._loi("adjust_impact.event_source.format must be 'csv'")
         for khoa, hop_le in (("patch_events", SU_KIEN_HOP_LE), ("tracked_metrics", CHI_SO_HOP_LE)):
             gia_tri = ap.get(khoa)
             if not isinstance(gia_tri, list) or not gia_tri or not set(gia_tri) <= hop_le:
-                raise self._loi(f"analysis.adjust_impact.{khoa} must be a non-empty subset "
+                raise self._loi(f"adjust_impact.{khoa} must be a non-empty subset "
                                 f"of {sorted(hop_le)}")
-        for khoa in ("patches_before", "patches_after"):
-            if not isinstance(ap.get(khoa), int) or ap[khoa] < 1:
-                raise self._loi(f"analysis.adjust_impact.{khoa} must be an integer >= 1")
+        ss = ap["comparison"]
+        if not isinstance(ss, dict) or ss.get("method") != "pre_vs_post_patch":
+            raise self._loi("adjust_impact.comparison.method must be 'pre_vs_post_patch'")
+        for khoa in ("patches_before", "patches_after", "min_games"):
+            if not isinstance(ss.get(khoa), int) or isinstance(ss.get(khoa), bool) or ss[khoa] < 1:
+                raise self._loi(f"adjust_impact.comparison.{khoa} must be an integer >= 1")
+        mau_so = ss.get("pick_ban_denominator", "games")
+        if mau_so not in MAU_SO_PICK_BAN_HOP_LE:
+            raise self._loi(
+                f"adjust_impact.comparison.pick_ban_denominator must be one of "
+                f"{sorted(MAU_SO_PICK_BAN_HOP_LE)}"
+            )
         if nd["analysis"]["pick_composition_deviation"].get("metric") != "total_variation_distance":
             raise self._loi("analysis.pick_composition_deviation.metric: only "
+                            "'total_variation_distance' is supported")
+        match_dev = nd["analysis"]["match_composition_deviation"]
+        if match_dev.get("metric") != "total_variation_distance":
+            raise self._loi("analysis.match_composition_deviation.metric: only "
                             "'total_variation_distance' is supported")
         for khoi in ("win_rate_by_position", "pick_composition_deviation"):
             nguong = nd["analysis"][khoi].get("min_games")
@@ -210,6 +267,74 @@ class QuanLyCauHinh:
         """Co tinh ca lop thu hai (tag_2) cua tuong khi tong hop theo lop hay khong."""
         return bool(self._noi_dung["data_join"].get("use_both_class_tags", True))
 
+    @property
+    def chi_giu_complete(self) -> bool:
+        """Co loc giu cac ban ghi co trang thai du lieu day du hay khong."""
+        lam_sach_cfg = self._noi_dung.get("cleaning", {})
+        if isinstance(lam_sach_cfg, dict):
+            return bool(lam_sach_cfg.get("only_complete_matches", True))
+        return True
+
+    @property
+    def gia_tri_complete(self) -> str:
+        """Gia tri danh dau ban ghi day du trong cot datacompleteness."""
+        lam_sach_cfg = self._noi_dung.get("cleaning", {})
+        if isinstance(lam_sach_cfg, dict):
+            return str(lam_sach_cfg.get("complete_value", "complete")).strip().lower()
+        return "complete"
+
+    @property
+    def vi_tri_hop_le(self) -> set[str]:
+        """Tap ten vi tri thi dau hop le sau chuan hoa."""
+        lam_sach_cfg = self._noi_dung.get("cleaning", {})
+        if isinstance(lam_sach_cfg, dict) and isinstance(lam_sach_cfg.get("valid_positions"), list):
+            return {str(v).strip().lower() for v in lam_sach_cfg["valid_positions"]}
+        return set(VI_TRI_HOP_LE_MAC_DINH)
+
+    @property
+    def anh_xa_vi_tri(self) -> dict[str, str]:
+        """Bang chuan hoa ten vi tri thi dau tu cau hinh."""
+        lam_sach_cfg = self._noi_dung.get("cleaning", {})
+        if isinstance(lam_sach_cfg, dict) and isinstance(
+            lam_sach_cfg.get("position_aliases"), dict
+        ):
+            return {
+                str(k).strip().lower(): str(v).strip().lower()
+                for k, v in lam_sach_cfg["position_aliases"].items()
+            }
+        return dict(ANH_XA_VI_TRI_MAC_DINH)
+
+    @property
+    def so_nhom_hist(self) -> int:
+        """So nhom (bins) cho bieu do phan bo do lech tran dau."""
+        khoi = self._noi_dung["analysis"].get("match_composition_deviation", {})
+        if isinstance(khoi, dict) and "histogram_bins" in khoi:
+            return max(1, int(khoi["histogram_bins"]))
+        return 20
+
+    @property
+    def bat_phan_tich_patch(self) -> bool:
+        """Kiem tra xem phan tich tac dong buff/nerf theo patch co duoc bat hay khong."""
+        return bool(self._noi_dung["adjust_impact"].get("enabled", False))
+
+    @property
+    def duong_dan_su_kien_patch(self) -> Path:
+        """Duong dan toi tep CSV su kien buff/nerf da phan giai theo thu muc goc."""
+        duong_dan = self._noi_dung["adjust_impact"]["event_source"]["path"]
+        return self.goc_du_an / str(duong_dan)
+
+    @property
+    def nguong_van_patch(self) -> int:
+        """So tran toi thieu trong moi cua so khi so sanh truoc va sau patch."""
+        return int(self._noi_dung["adjust_impact"]["comparison"]["min_games"])
+
+    @property
+    def mau_so_pick_ban(self) -> str:
+        """Cach tinh mau so cho pick_rate va ban_rate theo patch ('games' hoac 'slots')."""
+        return str(
+            self._noi_dung["adjust_impact"]["comparison"].get("pick_ban_denominator", "games")
+        )
+
     def cot(self, ten: str) -> str:
         """Anh xa ten cot logic (vi du 'league') sang ten cot thuc te trong du lieu.
 
@@ -224,7 +349,7 @@ class QuanLyCauHinh:
         """
         anh_xa = self._noi_dung["column_mapping"]
         if ten not in anh_xa:
-            raise self._loi(f"unknown column_mapping key '{ten}'")
+            raise self._loi(f"khong co khoa '{ten}' trong column_mapping")
         return str(anh_xa[ten])
 
     def cot_cam(self, cac_cot: Iterable[str]) -> list[str]:
@@ -234,28 +359,57 @@ class QuanLyCauHinh:
             cac_cot: danh sach ten cot cua bang.
 
         Tra ve:
-            Cac cot cam theo thu tu so; so luong lay tu du lieu, khong gan cung trong ma nguon.
+            Cac cot cam theo thu tu so; so luong lay tu du lieu, khong gan cung.
         """
         mau = re.compile(rf"^{re.escape(self.cot('ban_column'))}(\d+)$")
         khop = [(int(m.group(1)), c) for c in cac_cot if (m := mau.match(c))]
         return [c for _, c in sorted(khop)]
 
     def bat(self, ten_phan_tich: str) -> bool:
-        """Kiem tra xem mot khoi phan tich trong muc 'analysis' co duoc bat hay khong."""
+        """Kiem tra xem mot khoi phan tich trong muc 'analysis' co duoc bat hay khong.
+
+        Tham so:
+            ten_phan_tich: ten khoi trong muc `analysis`.
+
+        Tra ve:
+            `True` neu khoi phan tich duoc bat, nguoc lai `False`.
+
+        Ngoai le:
+            CauHinhError: khi khoi phan tich khong ton tai trong cau hinh.
+        """
         khoi = self._noi_dung["analysis"].get(ten_phan_tich)
         if not isinstance(khoi, dict):
-            raise self._loi(f"unknown analysis block '{ten_phan_tich}'")
+            raise self._loi(f"khong co khoi phan tich '{ten_phan_tich}'")
         return bool(khoi.get("enabled", True))
 
     def lay(self, nhom: str, khoa: str | None = None, mac_dinh: Any = None) -> Any:
-        """Tra ve mot muc, hoac mot khoa trong muc do (gia tri mac dinh neu khong co)."""
+        """Tra ve mot muc, hoac mot khoa trong muc do.
+
+        Tham so:
+            nhom: ten nhom cau hinh cap mot.
+            khoa: ten khoa trong nhom (tuy chon).
+            mac_dinh: gia tri mac dinh neu khoa khong ton tai.
+
+        Tra ve:
+            Gia tri cau hinh tuong ung hoac `mac_dinh`.
+
+        Ngoai le:
+            CauHinhError: khi nhom khong phai dang anh xa.
+        """
         muc = self._noi_dung.get(nhom, {})
         if not isinstance(muc, dict):
-            raise self._loi(f"section {nhom!r} must be a mapping")
+            raise self._loi(f"muc {nhom!r} phai la anh xa (mapping)")
         return muc.get(khoa, mac_dinh) if khoa else muc
 
     @staticmethod
     def tim_goc(duong_dan: str | Path) -> Path:
-        """Tra ve thu muc goc cua du an tu mot duong dan thu muc hoac tep."""
+        """Tra ve thu muc goc cua du an tu mot duong dan thu muc hoac tep.
+
+        Tham so:
+            duong_dan: duong dan thu muc hoac tep.
+
+        Tra ve:
+            Thu muc goc tuong ung.
+        """
         duong_dan = Path(duong_dan)
         return duong_dan if duong_dan.is_dir() else duong_dan.parent

@@ -1,0 +1,190 @@
+{
+  "nhom": "",
+  "thanh_vien": [],
+  "cau_hoi": "Trong du lieu thi dau LoL Esports nam 2026, moi lop tuong chiem bao nhieu phan tram luot chon va luot cam, ty le thang cua cac lop o tung vi tri ra sao, cac tran dau lech co cau lop tuong so voi trung binh the nao, va su kien buff/nerf theo patch lien he ra sao toi ty le thang, chon va cam cua tuong?",
+  "nguon_du_lieu": [
+    {
+      "ten": "oracle_elixir",
+      "loai": "csv",
+      "duong_dan": "data/raw/2026_LoL_esports_match_data_from_OraclesElixir.csv"
+    },
+    {
+      "ten": "data_dragon",
+      "loai": "json",
+      "duong_dan": "data/external/datadragon/"
+    }
+  ],
+  "so_dong_tho": 118284,
+  "so_dong_sach": 116280,
+  "thong_ke_lam_sach": {
+    "gia_tri_thieu": 2004,
+    "ban_ghi_trung": 0,
+    "kieu_sai": 0,
+    "danh_muc_chuan_hoa": 4
+  },
+  "ket_qua": {
+    "tong_luot_chon": 96900,
+    "tong_luot_cam": 95893,
+    "lop_chon_nhieu_nhat": "Mage",
+    "ty_le_chon_cao_nhat": 43.27,
+    "lop_chon_it_nhat": "Assassin",
+    "ty_le_chon_thap_nhat": 20.92,
+    "lop_cam_nhieu_nhat": "Mage",
+    "ty_le_cam_cao_nhat": 44.61,
+    "lop_cam_it_nhat": "Marksman",
+    "ty_le_cam_thap_nhat": 19.79,
+    "ty_le_chon_mage": 43.27,
+    "ty_le_cam_mage": 44.61,
+    "ty_le_chon_fighter": 36.86,
+    "ty_le_cam_fighter": 39.43,
+    "ty_le_chon_tank": 28.41,
+    "ty_le_cam_tank": 23.14,
+    "ty_le_chon_support": 25.41,
+    "ty_le_cam_support": 24.53,
+    "ty_le_chon_marksman": 22.42,
+    "ty_le_cam_marksman": 19.79,
+    "ty_le_chon_assassin": 20.92,
+    "ty_le_cam_assassin": 27.66,
+    "nguong_van_vi_tri": 100,
+    "cap_lop_vi_tri_thang_cao_nhat": "Support - bot",
+    "ty_le_thang_cao_nhat": 53.68,
+    "cap_lop_vi_tri_thang_thap_nhat": "Marksman - jng",
+    "ty_le_thang_thap_nhat": 46.05,
+    "lop_thang_cao_nhat_bot": "Support",
+    "ty_le_thang_cao_nhat_bot": 53.68,
+    "lop_thang_thap_nhat_bot": "Mage",
+    "ty_le_thang_thap_nhat_bot": 48.29,
+    "lop_thang_cao_nhat_jng": "Assassin",
+    "ty_le_thang_cao_nhat_jng": 51.02,
+    "lop_thang_thap_nhat_jng": "Marksman",
+    "ty_le_thang_thap_nhat_jng": 46.05,
+    "lop_thang_cao_nhat_mid": "Assassin",
+    "ty_le_thang_cao_nhat_mid": 50.58,
+    "lop_thang_thap_nhat_mid": "Tank",
+    "ty_le_thang_thap_nhat_mid": 46.25,
+    "lop_thang_cao_nhat_sup": "Assassin",
+    "ty_le_thang_cao_nhat_sup": 51.08,
+    "lop_thang_thap_nhat_sup": "Tank",
+    "ty_le_thang_thap_nhat_sup": 49.15,
+    "lop_thang_cao_nhat_top": "Assassin",
+    "ty_le_thang_cao_nhat_top": 51.19,
+    "lop_thang_thap_nhat_top": "Tank",
+    "ty_le_thang_thap_nhat_top": 49.0,
+    "nguong_van_toi_thieu": 50,
+    "so_giai_dat_nguong": 38,
+    "giai_lech_xa_nhat": "KeSPA Cup",
+    "do_lech_xa_nhat": 0.0844,
+    "so_van_giai_lech_xa_nhat": 61,
+    "giai_gan_muc_chung_nhat": "LRS",
+    "do_lech_thap_nhat": 0.009,
+    "so_tran_tinh_do_lech": 9690,
+    "do_lech_tran_trung_binh": 0.1221,
+    "do_lech_tran_trung_vi": 0.118,
+    "do_lech_tran_do_lech_chuan": 0.0458,
+    "do_lech_tran_p95": 0.2035,
+    "tran_lech_xa_nhat": "LOLTMNT02_434194",
+    "do_lech_tran_cao_nhat": 0.3616,
+    "tran_gan_trung_binh_nhat": "13100-13100_game_1",
+    "do_lech_tran_thap_nhat": 0.0362,
+    "do_lech_tran_mad_trung_binh": 7.48,
+    "do_lech_tran_mad_cao_nhat": 20.29
+  },
+  "hinh": [
+    "ket_qua/hinh/b1_ty_le_chon_cam_theo_lop.png",
+    "ket_qua/hinh/b2_ty_le_thang_theo_lop_vi_tri.png",
+    "ket_qua/hinh/b3_phan_bo_do_lech_co_cau_tran.png",
+    "ket_qua/hinh/b4_do_lech_co_cau_giai.png",
+    "ket_qua/hinh/b5_anh_huong_buff_nerf.png"
+  ],
+  "bang": [
+    "ket_qua/bang/b1_ty_le_chon_cam_theo_lop.csv",
+    "ket_qua/bang/b2_ty_le_thang_theo_lop_vi_tri.csv",
+    "ket_qua/bang/b3_do_lech_co_cau_giai.csv",
+    "ket_qua/bang/b4_do_lech_co_cau_tran.csv",
+    "ket_qua/bang/b5_anh_huong_buff_nerf.csv"
+  ],
+  "seed": 420,
+  "phien_ban_python": "3.13.9",
+  "thoi_gian_chay_giay": 44.89,
+  "phan_tich_buff_nerf": {
+    "tep_bang": "ket_qua/bang/b5_anh_huong_buff_nerf.csv",
+    "nguon_su_kien": "csv",
+    "duong_dan_nguon_su_kien": "data/external/patch_events.csv",
+    "mau_so_pick_ban": "games",
+    "nguong_van": 20,
+    "so_su_kien": 272,
+    "so_dong": 816,
+    "trang_thai": {
+      "ok": 596,
+      "below_min_games": 118,
+      "metric_without_data": 51,
+      "event_patch_not_in_matches": 51
+    },
+    "tong_hop_theo_loai": {
+      "adjustment_ban_rate": {
+        "so_dong_ok": 30,
+        "so_dong_khong_dat": 1,
+        "delta_trung_binh_pp": -1.89,
+        "delta_trung_vi_pp": 0.0,
+        "ty_le_tang_pct": 30.0
+      },
+      "adjustment_pick_rate": {
+        "so_dong_ok": 30,
+        "so_dong_khong_dat": 1,
+        "delta_trung_binh_pp": 0.15,
+        "delta_trung_vi_pp": 0.1,
+        "ty_le_tang_pct": 56.67
+      },
+      "adjustment_win_rate": {
+        "so_dong_ok": 8,
+        "so_dong_khong_dat": 23,
+        "delta_trung_binh_pp": 0.6,
+        "delta_trung_vi_pp": 4.43,
+        "ty_le_tang_pct": 75.0
+      },
+      "buff_ban_rate": {
+        "so_dong_ok": 120,
+        "so_dong_khong_dat": 10,
+        "delta_trung_binh_pp": 1.92,
+        "delta_trung_vi_pp": 0.21,
+        "ty_le_tang_pct": 60.83
+      },
+      "buff_pick_rate": {
+        "so_dong_ok": 120,
+        "so_dong_khong_dat": 10,
+        "delta_trung_binh_pp": 1.73,
+        "delta_trung_vi_pp": 0.67,
+        "ty_le_tang_pct": 74.17
+      },
+      "buff_win_rate": {
+        "so_dong_ok": 28,
+        "so_dong_khong_dat": 102,
+        "delta_trung_binh_pp": -1.6,
+        "delta_trung_vi_pp": -1.28,
+        "ty_le_tang_pct": 42.86
+      },
+      "nerf_ban_rate": {
+        "so_dong_ok": 105,
+        "so_dong_khong_dat": 6,
+        "delta_trung_binh_pp": -1.93,
+        "delta_trung_vi_pp": -0.65,
+        "ty_le_tang_pct": 33.33
+      },
+      "nerf_pick_rate": {
+        "so_dong_ok": 105,
+        "so_dong_khong_dat": 6,
+        "delta_trung_binh_pp": -1.63,
+        "delta_trung_vi_pp": -0.74,
+        "ty_le_tang_pct": 25.71
+      },
+      "nerf_win_rate": {
+        "so_dong_ok": 50,
+        "so_dong_khong_dat": 61,
+        "delta_trung_binh_pp": -0.53,
+        "delta_trung_vi_pp": -1.58,
+        "ty_le_tang_pct": 44.0
+      }
+    },
+    "dien_giai": "So sanh truoc/sau theo patch mang tinh mo ta, khong khang dinh quan he nhan qua. Su kien lay tu CSV patch notes chinh thuc Riot Games (bo qua 16.01 do thay doi he thong toan game); pick/ban rate tinh theo so tran co tuong / tong so tran."
+  }
+}

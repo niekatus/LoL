@@ -16,10 +16,7 @@ nhat_ky = logging.getLogger(__name__)
 
 def _mac_dinh_cau_hinh() -> QuanLyCauHinh:
     """Tim va doc tep cau_hinh.yaml o thu muc hien hanh hoac thu muc goc du an."""
-    tep_hien_hanh = Path("cau_hinh.yaml")
-    if tep_hien_hanh.is_file():
-        return QuanLyCauHinh(tep_hien_hanh)
-    return QuanLyCauHinh(Path(__file__).resolve().parents[2] / "cau_hinh.yaml")
+    return QuanLyCauHinh.mac_dinh()
 
 
 class PhanTichDuLieu:
@@ -121,14 +118,23 @@ class PhanTichDuLieu:
         if self._bang_tuong is not None and not self._bang_tuong.empty:
             bang_ngoai = self._bang_tuong.copy()
             ten_cot = "name" if "name" in bang_ngoai.columns else cot_tuong
-            bang_ngoai = bang_ngoai.rename(columns={ten_cot: cot_tuong})
-            nguon_tra.append(bang_ngoai)
+            nguon_tra.append(bang_ngoai.rename(columns={ten_cot: cot_tuong}))
+            if "id" in bang_ngoai.columns and ten_cot != "id":
+                ban_id = bang_ngoai.drop(columns=[ten_cot], errors="ignore").rename(
+                    columns={"id": cot_tuong}
+                )
+                nguon_tra.append(ban_id)
         else:
             thu_muc_dd = self._cau_hinh.duong_dan_du_an.du_lieu_ngoai / "champion"
             if thu_muc_dd.is_dir() and any(thu_muc_dd.glob("*.json")):
                 bang_dd = NapJson(thu_muc_dd).doc()
-                bang_dd = bang_dd.rename(columns={"name": cot_tuong})
-                nguon_tra.append(bang_dd)
+                nguon_tra.append(bang_dd.rename(columns={"name": cot_tuong}))
+                if "id" in bang_dd.columns:
+                    nguon_tra.append(
+                        bang_dd.drop(columns=["name"], errors="ignore").rename(
+                            columns={"id": cot_tuong}
+                        )
+                    )
 
         if cot_tuong in self._df.columns and cot_lop_1 in self._df.columns:
             cac_cot_df = [cot_tuong, cot_lop_1]
@@ -456,6 +462,82 @@ class PhanTichDuLieu:
             ascending=[False, True],
         ).reset_index(drop=True)
 
+    def do_lech_co_cau_tran(self) -> pd.DataFrame:
+        """Tinh do lech co cau lop tuong cua tung tran dau so voi trung binh toan mua.
+
+        Tra ve:
+            Bang gom ma tran (`gameid`), giai dau (neu co), `so_luot_chon`,
+            `do_lech_phan_bo` (Total Variation Distance trong [0, 1]) va
+            `do_lech_diem_phan_tram` (do lech tuyet doi trung binh theo diem %).
+
+        Ngoai le:
+            BangRongError: khi khong co dong chon hop le de tinh do lech.
+            ThieuCotError: khi thieu cot ma tran, tuong, vi tri hoac lop tuong.
+            CotToanThieuError: khi mot cot bat buoc toan gia tri thieu.
+        """
+        cot_tran = self._cau_hinh.cot("match_id")
+        cot_giai = self._cau_hinh.cot("league")
+        cot_vi_tri = self._cau_hinh.cot("position")
+        cot_tuong = self._cau_hinh.cot("champion_name")
+        cot_lop_1 = self._cau_hinh.cot("champion_class_1")
+
+        self._kiem_tra_cot([cot_tran, cot_vi_tri, cot_tuong, cot_lop_1])
+
+        dong_chon = self._dong_chon()
+        mo_rong = self._mo_rong_lop_tuong(dong_chon)
+        if mo_rong.empty:
+            raise BangRongError("Khong co lop tuong hop le de tinh do lech theo tran")
+
+        co_cau_chung = mo_rong["champion_class"].value_counts(normalize=True).sort_index()
+        danh_sach_lop = co_cau_chung.index
+        vector_chung = co_cau_chung.to_numpy(dtype=float)
+
+        so_luot_chon_tran = dong_chon.groupby(cot_tran).size()
+        ty_le_lop_chung = (
+            100.0 * mo_rong.groupby("champion_class").size().reindex(danh_sach_lop, fill_value=0)
+            / len(dong_chon)
+        )
+
+        dem_tran = (
+            mo_rong.groupby([cot_tran, "champion_class"])
+            .size()
+            .unstack(fill_value=0)
+            .reindex(index=so_luot_chon_tran.index, columns=danh_sach_lop, fill_value=0)
+        )
+        tong_lop_tran = dem_tran.sum(axis=1).replace(0, np.nan)
+        co_cau_tran = dem_tran.div(tong_lop_tran, axis=0).fillna(0.0)
+
+        ma_tran_p = co_cau_tran.to_numpy(dtype=float)
+        do_lech_tvd = np.array(
+            [self.tinh_khoang_cach_phan_bo(p, vector_chung) for p in ma_tran_p],
+            dtype=float,
+        )
+
+        ty_le_lop_tran = 100.0 * dem_tran.div(so_luot_chon_tran, axis=0)
+        do_lech_mad = ty_le_lop_tran.sub(ty_le_lop_chung, axis=1).abs().mean(axis=1).to_numpy(
+            dtype=float
+        )
+
+        du_lieu_ra: dict[str, object] = {cot_tran: dem_tran.index.astype(str)}
+        if cot_giai in dong_chon.columns:
+            giai_tran = (
+                dong_chon.groupby(cot_tran)[cot_giai]
+                .first()
+                .reindex(dem_tran.index)
+                .astype(str)
+            )
+            du_lieu_ra[cot_giai] = giai_tran.to_numpy()
+        du_lieu_ra["so_luot_chon"] = (
+            so_luot_chon_tran.reindex(dem_tran.index).astype(int).to_numpy()
+        )
+        du_lieu_ra["do_lech_phan_bo"] = do_lech_tvd
+        du_lieu_ra["do_lech_diem_phan_tram"] = do_lech_mad
+
+        return pd.DataFrame(du_lieu_ra).sort_values(
+            by=["do_lech_phan_bo", cot_tran],
+            ascending=[False, True],
+        ).reset_index(drop=True)
+
     def tong_hop(self, theo: list[str]) -> pd.DataFrame:
         """Tong hop so lieu theo cac cot duoc chi dinh.
 
@@ -473,6 +555,7 @@ class PhanTichDuLieu:
         if not theo:
             raise ThieuCotError("Danh sach cot nhom `theo` khong duoc rong")
 
+        cot_tran = self._cau_hinh.cot("match_id")
         cot_vi_tri = self._cau_hinh.cot("position")
         cot_giai = self._cau_hinh.cot("league")
 
@@ -482,6 +565,8 @@ class PhanTichDuLieu:
             return self.ty_le_thang_theo_lop_vi_tri()
         if theo == [cot_giai]:
             return self.do_lech_co_cau_giai()
+        if theo == [cot_tran]:
+            return self.do_lech_co_cau_tran()
 
         cot_kiem_tra = [c for c in theo if c != "champion_class"]
         if "champion_class" in theo:
@@ -638,6 +723,33 @@ class PhanTichDuLieu:
         ket_qua["so_van_giai_lech_xa_nhat"] = int(lech_xa["so_van"])
         ket_qua["giai_gan_muc_chung_nhat"] = str(lech_gan[cot_giai])
         ket_qua["do_lech_thap_nhat"] = round(float(lech_gan["do_lech_phan_bo"]), 4)
+
+        bang_lech_tran = self.do_lech_co_cau_tran()
+        tran_xa = self._cuc_tri(bang_lech_tran, "do_lech_phan_bo", [cot_tran], True)
+        tran_gan = self._cuc_tri(bang_lech_tran, "do_lech_phan_bo", [cot_tran], False)
+        ket_qua["so_tran_tinh_do_lech"] = int(len(bang_lech_tran))
+        ket_qua["do_lech_tran_trung_binh"] = round(
+            float(bang_lech_tran["do_lech_phan_bo"].mean()), 4
+        )
+        ket_qua["do_lech_tran_trung_vi"] = round(
+            float(bang_lech_tran["do_lech_phan_bo"].median()), 4
+        )
+        ket_qua["do_lech_tran_do_lech_chuan"] = round(
+            float(bang_lech_tran["do_lech_phan_bo"].std(ddof=0)), 4
+        )
+        ket_qua["do_lech_tran_p95"] = round(
+            float(bang_lech_tran["do_lech_phan_bo"].quantile(0.95)), 4
+        )
+        ket_qua["tran_lech_xa_nhat"] = str(tran_xa[cot_tran])
+        ket_qua["do_lech_tran_cao_nhat"] = round(float(tran_xa["do_lech_phan_bo"]), 4)
+        ket_qua["tran_gan_trung_binh_nhat"] = str(tran_gan[cot_tran])
+        ket_qua["do_lech_tran_thap_nhat"] = round(float(tran_gan["do_lech_phan_bo"]), 4)
+        ket_qua["do_lech_tran_mad_trung_binh"] = round(
+            float(bang_lech_tran["do_lech_diem_phan_tram"].mean()), 2
+        )
+        ket_qua["do_lech_tran_mad_cao_nhat"] = round(
+            float(tran_xa["do_lech_diem_phan_tram"]), 2
+        )
 
         return ket_qua
 

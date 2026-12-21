@@ -164,6 +164,64 @@ def test_nap_du_lieu_ghep_csv_va_json(tmp_path: Path) -> None:
     assert pd.isna(dong_team["tag_1"])
 
 
+def test_nap_du_lieu_doi_chieu_champion_id_va_giu_dong_partial(tmp_path: Path) -> None:
+    thu_muc_raw = tmp_path / "raw"
+    thu_muc_dd = tmp_path / "external" / "datadragon" / "champion"
+    thu_muc_raw.mkdir(parents=True)
+    thu_muc_dd.mkdir(parents=True)
+
+    (thu_muc_raw / "matches.csv").write_text(
+        "gameid,datacompleteness,league,patch,position,champion,result\n"
+        "g1,complete,LCK,16.10,bot,Kaisa,1\n"
+        "g2,partial,LCK,16.10,jng,MonkeyKing,0\n",
+        encoding="utf-8",
+    )
+    (thu_muc_dd / "16.10.1.json").write_text(
+        json.dumps(
+            _tao_json_tuong(
+                "16.10.1",
+                {
+                    "Kaisa": _mau_tuong("Kaisa", "Kai'Sa", ["Marksman"]),
+                    "MonkeyKing": _mau_tuong("MonkeyKing", "Wukong", ["Fighter", "Tank"]),
+                },
+            )
+        ),
+        encoding="utf-8",
+    )
+
+    df = nap_du_lieu(tmp_path)
+
+    assert len(df) == 2
+    assert df["champion"].tolist() == ["Kai'Sa", "Wukong"]
+    assert df["champion_id"].tolist() == ["Kaisa", "MonkeyKing"]
+    assert df.loc[1, "tag_1"] == "Fighter"
+
+
+def test_nap_du_lieu_khong_tim_thay_nguon(tmp_path: Path) -> None:
+    with pytest.raises(KhongTimThayNguonError):
+        nap_du_lieu(tmp_path / "khong_ton_tai")
+
+
+def test_nap_du_lieu_bang_rong_va_thieu_cot(tmp_path: Path) -> None:
+    thu_muc_raw = tmp_path / "raw"
+    thu_muc_dd = tmp_path / "external" / "datadragon" / "champion"
+    thu_muc_raw.mkdir(parents=True)
+    thu_muc_dd.mkdir(parents=True)
+    (thu_muc_dd / "16.1.1.json").write_text(
+        json.dumps(_tao_json_tuong("16.1.1", {"Ahri": _mau_tuong("Ahri", "Ahri", ["Mage"])})),
+        encoding="utf-8",
+    )
+
+    tep_csv = thu_muc_raw / "matches.csv"
+    tep_csv.write_text("gameid,league,patch,position,champion,result\n", encoding="utf-8")
+    with pytest.raises(BangRongError):
+        nap_du_lieu(tmp_path)
+
+    tep_csv.write_text("gameid,league\ng1,LCK\n", encoding="utf-8")
+    with pytest.raises(ThieuCotError):
+        nap_du_lieu(tmp_path)
+
+
 def test_nap_du_lieu_bao_loi_khoa_trung(tmp_path: Path) -> None:
     thu_muc_raw = tmp_path / "raw"
     thu_muc_dd = tmp_path / "external" / "datadragon" / "champion"

@@ -9,11 +9,14 @@ class LoiDuAn(Exception):
 class ThieuCotError(LoiDuAn):
     """Bang du lieu thieu mot hoac nhieu cot bat buoc."""
 
+
 class KhongTimThayNguonError(LoiDuAn):
-    """Không tìm thấy tệp hoặc thư mục dữ liệu nguồn."""
+    """Khong tim thay tep hoac thu muc du lieu nguon."""
+
 
 class KhoaTrungError(LoiDuAn):
     """Khoa ghep o bang ben phai khong duy nhat, phep ghep se nhan dong."""
+
 
 class BangRongError(LoiDuAn):
     """Bang du lieu khong co dong nao."""
@@ -22,5 +25,11 @@ class BangRongError(LoiDuAn):
 class CotToanThieuError(LoiDuAn):
     """Mot cot bat buoc chi toan gia tri thieu."""
 
+
 class CauHinhError(LoiDuAn):
-    """cau_hinh.yaml is missing, unreadable or lacks a required key."""
+    """Tep cau hinh cau_hinh.yaml bi thieu, khong doc duoc hoac khong hop le."""
+
+
+class DuLieuKhongHopLeError(LoiDuAn):
+    """Gia tri hoac trang thai du lieu khong hop le theo quy tac nghiep vu."""
+

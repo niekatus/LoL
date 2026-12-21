@@ -19,12 +19,13 @@ THU_MUC_SRC = THU_MUC_GOC / "src"
 if str(THU_MUC_SRC) not in sys.path:
     sys.path.insert(0, str(THU_MUC_SRC))
 
-from ten_goi.bieu_do import ve_bieu_do
+from ten_goi.bieu_do import VeBieuDo
 from ten_goi.cau_hinh import QuanLyCauHinh
-from ten_goi.lam_sach import bao_cao_lam_sach, lam_sach, thong_ke_lam_sach
+from ten_goi.lam_sach import LamSachDuLieu
 from ten_goi.lop_co_so import KhongTimThayNguonError, LoiDuAn
-from ten_goi.nap import nap_du_lieu
+from ten_goi.nap import BoNapDuLieu
 from ten_goi.phan_tich import PhanTichDuLieu
+from ten_goi.phan_tich_patch import PhanTichPatch, doc_su_kien_patch_kem_nguon
 
 CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
 TEP_TRUNG_GIAN = "du_lieu_hop_nhat.csv"
@@ -161,7 +162,7 @@ def chay_nap(cau_hinh: QuanLyCauHinh) -> pd.DataFrame:
     if not thu_muc_dd.is_dir():
         raise KhongTimThayNguonError(f"Khong tim thay thu muc du lieu ngoai: {thu_muc_dd}")
 
-    df_tho = nap_du_lieu(dd.du_lieu_tho.parent.parent)
+    df_tho = BoNapDuLieu.tu_duong_dan(dd.du_lieu_tho.parent.parent).ghep()
     dd.trung_gian.mkdir(parents=True, exist_ok=True)
     tep_ra = dd.trung_gian / TEP_TRUNG_GIAN
     df_tho.to_csv(tep_ra, index=False, encoding="utf-8")
@@ -199,9 +200,10 @@ def chay_lam_sach(
     if df_tho is None:
         df_tho = _doc_csv_trung_gian(dd.trung_gian / TEP_TRUNG_GIAN, cot_patch, "nap")
 
-    df_sach = lam_sach(df_tho)
-    thong_ke = thong_ke_lam_sach(df_tho, df_sach)
-    bao_cao = bao_cao_lam_sach(df_tho, df_sach)
+    bo_lam_sach = LamSachDuLieu(cau_hinh=cau_hinh)
+    df_sach = bo_lam_sach.lam_sach(df_tho)
+    thong_ke = bo_lam_sach.thong_ke(df_tho, df_sach)
+    bao_cao = bo_lam_sach.bao_cao(df_tho, df_sach)
 
     dd.da_xu_ly.mkdir(parents=True, exist_ok=True)
     df_sach.to_csv(dd.da_xu_ly / TEP_DA_XU_LY, index=False, encoding="utf-8")
@@ -220,14 +222,18 @@ def chay_lam_sach(
     so_vao = int(len(df_tho))
     so_ra = int(len(df_sach))
     so_loai = max(0, so_vao - so_ra)
+    so_khong_du = int(bao_cao.get("so_dong_khong_du_du_lieu", 0))
     _ghi_nhat_ky_giai_doan(
         "lam-sach",
         thoi_diem,
         so_dong_vao=so_vao,
         so_dong_ra=so_ra,
         so_dong_bi_loai=so_loai,
-        ly_do=f"loai ban ghi trung lap; gia_tri_thieu={thong_ke['gia_tri_thieu']}, "
-              f"kieu_sai={thong_ke['kieu_sai']}, chuan_hoa={thong_ke['danh_muc_chuan_hoa']}",
+        ly_do=(
+            f"loc partial={so_khong_du}, trung={thong_ke['ban_ghi_trung']}; "
+            f"gia_tri_thieu={thong_ke['gia_tri_thieu']}, "
+            f"kieu_sai={thong_ke['kieu_sai']}, chuan_hoa={thong_ke['danh_muc_chuan_hoa']}"
+        ),
     )
     print("[xong] lam-sach")
     return df_sach, thong_ke, so_vao
@@ -280,15 +286,27 @@ def chay_phan_tich(
     bo_phan_tich = PhanTichDuLieu(df_sach, cau_hinh=cau_hinh)
     bang_chon_cam = bo_phan_tich.tong_hop(["champion_class"])
     bang_thang = bo_phan_tich.tong_hop(["champion_class", cau_hinh.cot("position")])
-    bang_lech = bo_phan_tich.tong_hop([cau_hinh.cot("league")])
+    bang_lech_giai = bo_phan_tich.tong_hop([cau_hinh.cot("league")])
+    bang_lech_tran = bo_phan_tich.tong_hop([cau_hinh.cot("match_id")])
     ket_qua = bo_phan_tich.tra_loi_cau_hoi()
+    bang_anh_huong: pd.DataFrame | None = None
+    nguon_su_kien = ""
+    so_su_kien_patch = 0
+    if cau_hinh.bat_phan_tich_patch:
+        su_kien, nguon_su_kien = doc_su_kien_patch_kem_nguon(cau_hinh)
+        bo_patch = PhanTichPatch(df_sach, su_kien, cau_hinh=cau_hinh)
+        so_su_kien_patch = len(bo_patch)
+        bang_anh_huong = bo_patch.phan_tich()
 
     dd.bang.mkdir(parents=True, exist_ok=True)
     cac_bang = (
         (dd.bang / "b1_ty_le_chon_cam_theo_lop.csv", bang_chon_cam),
         (dd.bang / "b2_ty_le_thang_theo_lop_vi_tri.csv", bang_thang),
-        (dd.bang / "b3_do_lech_co_cau_giai.csv", bang_lech),
+        (dd.bang / "b3_do_lech_co_cau_giai.csv", bang_lech_giai),
+        (dd.bang / "b4_do_lech_co_cau_tran.csv", bang_lech_tran),
     )
+    if bang_anh_huong is not None:
+        cac_bang = (*cac_bang, (dd.bang / "b5_anh_huong_buff_nerf.csv", bang_anh_huong))
     ds_duong_dan_bang: list[str] = []
     for tep_bang, bang in cac_bang:
         bang.to_csv(tep_bang, index=False, encoding="utf-8")
@@ -326,17 +344,75 @@ def chay_phan_tich(
         "phien_ban_python": platform.python_version(),
         "thoi_gian_chay_giay": thoi_gian_chay,
     }
+    if bang_anh_huong is not None:
+        trang_thai = bang_anh_huong["status"].value_counts().to_dict()
+        bang_tom_tat_loai = PhanTichPatch.tong_hop_theo_loai_su_kien(bang_anh_huong)
+        tong_hop_loai: dict[str, dict[str, object]] = {}
+        for dong in bang_tom_tat_loai.itertuples(index=False):
+            khoa = f"{dong.event_type}_{dong.metric}"
+            tong_hop_loai[khoa] = {
+                "so_dong_ok": int(dong.so_dong_ok),
+                "so_dong_khong_dat": int(dong.so_dong_khong_dat),
+                "delta_trung_binh_pp": (
+                    round(float(dong.delta_trung_binh_pp), 2)
+                    if pd.notna(dong.delta_trung_binh_pp)
+                    else None
+                ),
+                "delta_trung_vi_pp": (
+                    round(float(dong.delta_trung_vi_pp), 2)
+                    if pd.notna(dong.delta_trung_vi_pp)
+                    else None
+                ),
+                "ty_le_tang_pct": (
+                    round(float(dong.ty_le_tang_pct), 2)
+                    if pd.notna(dong.ty_le_tang_pct)
+                    else None
+                ),
+            }
+        duong_dan_sk = (
+            _duong_dan_tuong_doi(cau_hinh.duong_dan_su_kien_patch, cau_hinh.goc_du_an)
+            if nguon_su_kien == "csv"
+            else _duong_dan_tuong_doi(
+                cau_hinh.duong_dan_du_an.du_lieu_ngoai / "champion",
+                cau_hinh.goc_du_an,
+            )
+        )
+        dien_giai = (
+            "So sanh truoc/sau theo patch mang tinh mo ta, khong khang dinh quan he nhan qua. "
+            "Su kien lay tu CSV patch notes chinh thuc Riot Games (bo qua 16.01 do thay doi "
+            "he thong toan game); pick/ban rate tinh theo so tran co tuong / tong so tran."
+            if nguon_su_kien == "csv" and cau_hinh.mau_so_pick_ban == "games"
+            else "So sanh truoc/sau mang tinh mo ta; du lieu du phong tu Data Dragon chi phan "
+            "anh base stats va khong bao phu thay doi ky nang."
+        )
+        tom_tat["phan_tich_buff_nerf"] = {
+            "tep_bang": _duong_dan_tuong_doi(
+                dd.bang / "b5_anh_huong_buff_nerf.csv", cau_hinh.goc_du_an
+            ),
+            "nguon_su_kien": nguon_su_kien,
+            "duong_dan_nguon_su_kien": duong_dan_sk,
+            "mau_so_pick_ban": cau_hinh.mau_so_pick_ban,
+            "nguong_van": cau_hinh.nguong_van_patch,
+            "so_su_kien": int(so_su_kien_patch),
+            "so_dong": int(len(bang_anh_huong)),
+            "trang_thai": {str(k): int(v) for k, v in trang_thai.items()},
+            "tong_hop_theo_loai": tong_hop_loai,
+            "dien_giai": dien_giai,
+        }
     dd.tom_tat.parent.mkdir(parents=True, exist_ok=True)
     dd.tom_tat.write_text(json.dumps(tom_tat, indent=2, ensure_ascii=False), encoding="utf-8")
 
     so_dong = int(len(df_sach))
+    ly_do_pt = "tong hop chi so theo lop tuong, vi tri, giai dau va tran dau"
+    if bang_anh_huong is not None:
+        ly_do_pt += f"; buff/nerf nguon={nguon_su_kien}, so_su_kien={so_su_kien_patch}"
     _ghi_nhat_ky_giai_doan(
         "phan-tich",
         thoi_diem,
         so_dong_vao=so_dong,
         so_dong_ra=so_dong,
         so_dong_bi_loai=0,
-        ly_do="tong hop chi so theo lop tuong, vi tri va giai dau",
+        ly_do=ly_do_pt,
     )
     print("[xong] phan-tich")
     return ket_qua
@@ -364,8 +440,17 @@ def chay_bieu_do(
     if df_sach is None:
         df_sach = _doc_csv_trung_gian(dd.da_xu_ly / TEP_DA_XU_LY, cot_patch, "lam-sach")
 
+    bang_anh_huong: pd.DataFrame | None = None
+    tep_b5 = dd.bang / "b5_anh_huong_buff_nerf.csv"
+    if cau_hinh.bat_phan_tich_patch and tep_b5.is_file():
+        bang_anh_huong = pd.read_csv(tep_b5, dtype={"event_patch": str})
+
     dd.hinh.mkdir(parents=True, exist_ok=True)
-    cac_hinh = ve_bieu_do(df_sach, dd.hinh)
+    cac_hinh = VeBieuDo(
+        df_sach,
+        cau_hinh=cau_hinh,
+        bang_anh_huong=bang_anh_huong,
+    ).ve_tat_ca(dd.hinh)
     ds_hinh = [_duong_dan_tuong_doi(Path(h), cau_hinh.goc_du_an) for h in cac_hinh]
 
     if dd.tom_tat.is_file():

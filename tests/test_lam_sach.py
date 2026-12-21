@@ -244,3 +244,45 @@ def test_tich_hop_nap_va_lam_sach_tren_du_lieu_mau() -> None:
     assert len(df_team) == 1
     assert df_nguoi_choi.iloc[0]["position"] == "jng"
     assert df_nguoi_choi.iloc[0]["tag_1"] == "Fighter"
+
+
+def test_lam_sach_loc_datacompleteness_va_thong_ke() -> None:
+    truoc = pd.DataFrame(
+        {
+            "gameid": ["g1", "g2", "g2"],
+            "datacompleteness": ["complete", "partial", "partial"],
+            "side": ["Blue", "Blue", "Red"],
+            "league": ["LCK", "LPL", "LPL"],
+            "patch": ["16.1", "16.1", "16.1"],
+            "position": ["top", "top", "mid"],
+            "champion": ["Aatrox", "Garen", "Ahri"],
+            "result": [1, 0, 1],
+        }
+    )
+
+    sau = lam_sach(truoc)
+    thong_ke = thong_ke_lam_sach(truoc, sau)
+
+    assert sau["gameid"].tolist() == ["g1"]
+    assert thong_ke["ban_ghi_trung"] == 0
+    assert thong_ke["gia_tri_thieu"] == 2
+    assert thong_ke["kieu_sai"] == 0
+    assert thong_ke["danh_muc_chuan_hoa"] == 0
+
+
+def test_thong_ke_lam_sach_bat_bien_tinh_tay() -> None:
+    """Kiem thu bat bien doi chieu thong_ke_lam_sach voi dap so tinh tay tren du lieu mau."""
+    thu_muc_mau = Path(__file__).resolve().parent / "du_lieu_mau"
+    truoc = nap_du_lieu(thu_muc_mau)
+    sau = lam_sach(truoc)
+
+    thong_ke = thong_ke_lam_sach(truoc, sau)
+
+    assert thong_ke == {
+        "gia_tri_thieu": 2,
+        "ban_ghi_trung": 1,
+        "kieu_sai": 2,
+        "danh_muc_chuan_hoa": 1,
+    }
+
+

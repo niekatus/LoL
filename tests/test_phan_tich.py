@@ -130,6 +130,11 @@ def test_tra_loi_cau_hoi_du_lieu_mau_va_nguong_van(tmp_path: Path) -> None:
     assert dap_an_1["ty_le_thang_cao_nhat_top"] == pytest.approx(100.0)
     assert dap_an_1["giai_lech_xa_nhat"] == "L2"
     assert dap_an_1["do_lech_xa_nhat"] == pytest.approx(0.75)
+    assert dap_an_1["so_tran_tinh_do_lech"] == 4
+    assert dap_an_1["tran_lech_xa_nhat"] == "g4"
+    assert dap_an_1["do_lech_tran_cao_nhat"] == pytest.approx(0.75)
+    assert dap_an_1["do_lech_tran_trung_binh"] == pytest.approx(0.375)
+    assert dap_an_1["do_lech_tran_mad_trung_binh"] == pytest.approx(18.75)
 
     cau_hinh_2 = _tao_cau_hinh_tam(tmp_path / "c2", nguong_van_lech=2, nguong_van_vi_tri=2)
     dap_an_2 = PhanTichDuLieu(df, cau_hinh=cau_hinh_2).tra_loi_cau_hoi()
@@ -259,3 +264,18 @@ def test_tich_hop_lam_sach_va_tra_loi_cau_hoi(tmp_path: Path) -> None:
     assert dap_an["tong_luot_chon"] == 8
     assert dap_an["tong_luot_cam"] == 9
     assert dap_an["giai_lech_xa_nhat"] == "L2"
+
+
+def test_tong_hop_do_lech_co_cau_tran(tmp_path: Path) -> None:
+    df = _doc_du_lieu_mau()
+    cau_hinh = _tao_cau_hinh_tam(tmp_path)
+    lech_tran = PhanTichDuLieu(df, cau_hinh=cau_hinh).tong_hop(["gameid"]).set_index("gameid")
+
+    assert len(lech_tran) == 4
+    assert lech_tran.loc["g4", "so_luot_chon"] == 2
+    assert lech_tran.loc["g4", "league"] == "L2"
+    assert lech_tran.loc["g4", "do_lech_phan_bo"] == pytest.approx(0.75)
+    assert lech_tran.loc["g4", "do_lech_diem_phan_tram"] == pytest.approx(37.5)
+    assert lech_tran.loc["g1", "do_lech_phan_bo"] == pytest.approx(0.25)
+    assert lech_tran.loc["g1", "do_lech_diem_phan_tram"] == pytest.approx(12.5)
+
