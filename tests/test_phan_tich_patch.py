@@ -14,16 +14,16 @@ THU_MUC_SRC = THU_MUC_GOC / "src"
 if str(THU_MUC_SRC) not in sys.path:
     sys.path.insert(0, str(THU_MUC_SRC))
 
-from ten_goi.cau_hinh import QuanLyCauHinh
-from ten_goi.lop_co_so import (
+from oracles_elixir.cau_hinh import QuanLyCauHinh
+from oracles_elixir.lop_co_so import (
     BangRongError,
     CauHinhError,
     DuLieuKhongHopLeError,
     KhongTimThayNguonError,
     ThieuCotError,
 )
-from ten_goi.nap import NapSuKienPatch
-from ten_goi.phan_tich_patch import (
+from oracles_elixir.nap import NapSuKienPatch
+from oracles_elixir.phan_tich_patch import (
     PhanTichPatch,
     doc_su_kien_patch_kem_nguon,
     phan_tich_anh_huong_patch,

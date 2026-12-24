@@ -11,15 +11,15 @@ THU_MUC_SRC = Path(__file__).resolve().parents[1] / "src"
 if str(THU_MUC_SRC) not in sys.path:
     sys.path.insert(0, str(THU_MUC_SRC))
 
-from ten_goi.lam_sach import (
+from oracles_elixir.lam_sach import (
     COT_BAT_BUOC,
     bao_cao_lam_sach,
     lam_sach,
     tach_dong_team,
     thong_ke_lam_sach,
 )
-from ten_goi.lop_co_so import BangRongError, CotToanThieuError, ThieuCotError
-from ten_goi.nap import nap_du_lieu
+from oracles_elixir.lop_co_so import BangRongError, CotToanThieuError, ThieuCotError
+from oracles_elixir.nap import nap_du_lieu
 
 
 def _bang_mau() -> pd.DataFrame:
@@ -226,10 +226,32 @@ def test_bao_cao_lam_sach_chi_tiet_loi() -> None:
     assert bao_cao["thieu_theo_cot"] == {"date": 1, "result": 1}
 
 
-def test_tich_hop_nap_va_lam_sach_tren_du_lieu_mau() -> None:
-    thu_muc_mau = Path(__file__).resolve().parent / "du_lieu_mau"
+def test_tich_hop_nap_va_lam_sach_tren_du_lieu_mau(tmp_path: Path) -> None:
+    thu_muc_raw = tmp_path / "raw"
+    thu_muc_dd = tmp_path / "external" / "datadragon" / "champion"
+    thu_muc_raw.mkdir(parents=True)
+    thu_muc_dd.mkdir(parents=True)
+    (thu_muc_raw / "tran_mau.csv").write_text(
+        "gameid,league,patch,date,position,champion,result\n"
+        "g1,L1,16.10,2026-01-10, Jungle ,Aatrox,loi\n"
+        "g1,L1,16.10,2026-01-10, Jungle ,Aatrox,loi\n"
+        "g1,L1,16.10,2026-99-99,mid,Ahri,0\n"
+        "g1,L1,16.10,2026-01-10,team,,1\n",
+        encoding="utf-8",
+    )
+    tep_dd_mau = (
+        Path(__file__).resolve().parent
+        / "du_lieu_mau"
+        / "external"
+        / "datadragon"
+        / "champion"
+        / "16.10.1.json"
+    )
+    (thu_muc_dd / "16.10.1.json").write_text(
+        tep_dd_mau.read_text(encoding="utf-8"), encoding="utf-8"
+    )
 
-    truoc = nap_du_lieu(thu_muc_mau)
+    truoc = nap_du_lieu(thu_muc_raw / "tran_mau.csv")
     sau = lam_sach(truoc)
     thong_ke = thong_ke_lam_sach(truoc, sau)
     bao_cao = bao_cao_lam_sach(truoc, sau)
@@ -270,10 +292,32 @@ def test_lam_sach_loc_datacompleteness_va_thong_ke() -> None:
     assert thong_ke["danh_muc_chuan_hoa"] == 0
 
 
-def test_thong_ke_lam_sach_bat_bien_tinh_tay() -> None:
+def test_thong_ke_lam_sach_bat_bien_tinh_tay(tmp_path: Path) -> None:
     """Kiem thu bat bien doi chieu thong_ke_lam_sach voi dap so tinh tay tren du lieu mau."""
-    thu_muc_mau = Path(__file__).resolve().parent / "du_lieu_mau"
-    truoc = nap_du_lieu(thu_muc_mau)
+    thu_muc_raw = tmp_path / "raw"
+    thu_muc_dd = tmp_path / "external" / "datadragon" / "champion"
+    thu_muc_raw.mkdir(parents=True)
+    thu_muc_dd.mkdir(parents=True)
+    (thu_muc_raw / "tran_mau.csv").write_text(
+        "gameid,league,patch,date,position,champion,result\n"
+        "g1,L1,16.10,2026-01-10, Jungle ,Aatrox,loi\n"
+        "g1,L1,16.10,2026-01-10, Jungle ,Aatrox,loi\n"
+        "g1,L1,16.10,2026-99-99,mid,Ahri,0\n"
+        "g1,L1,16.10,2026-01-10,team,,1\n",
+        encoding="utf-8",
+    )
+    tep_dd_mau = (
+        Path(__file__).resolve().parent
+        / "du_lieu_mau"
+        / "external"
+        / "datadragon"
+        / "champion"
+        / "16.10.1.json"
+    )
+    (thu_muc_dd / "16.10.1.json").write_text(
+        tep_dd_mau.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    truoc = nap_du_lieu(thu_muc_raw / "tran_mau.csv")
     sau = lam_sach(truoc)
 
     thong_ke = thong_ke_lam_sach(truoc, sau)

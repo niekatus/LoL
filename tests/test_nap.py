@@ -12,13 +12,13 @@ THU_MUC_SRC = Path(__file__).resolve().parents[1] / "src"
 if str(THU_MUC_SRC) not in sys.path:
     sys.path.insert(0, str(THU_MUC_SRC))
 
-from ten_goi.lop_co_so import (
+from oracles_elixir.lop_co_so import (
     BangRongError,
     KhongTimThayNguonError,
     KhoaTrungError,
     ThieuCotError,
 )
-from ten_goi.nap import NapCsv, NapJson, chuan_hoa_patch, nap_du_lieu
+from oracles_elixir.nap import NapCsv, NapJson, chuan_hoa_patch, nap_du_lieu
 
 
 def _tao_json_tuong(version: str, champions: dict[str, dict]) -> dict:

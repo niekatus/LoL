@@ -14,17 +14,17 @@ THU_MUC_SRC = THU_MUC_GOC / "src"
 if str(THU_MUC_SRC) not in sys.path:
     sys.path.insert(0, str(THU_MUC_SRC))
 
-from ten_goi.cau_hinh import QuanLyCauHinh
-from ten_goi.lam_sach import lam_sach
-from ten_goi.lop_co_so import (
+from oracles_elixir.cau_hinh import QuanLyCauHinh
+from oracles_elixir.lam_sach import lam_sach
+from oracles_elixir.lop_co_so import (
     BangRongError,
     CauHinhError,
     CotToanThieuError,
     ThieuCotError,
 )
-from ten_goi.phan_tich import PhanTichDuLieu, tong_hop, tra_loi_cau_hoi
+from oracles_elixir.phan_tich import PhanTichDuLieu, tong_hop, tra_loi_cau_hoi
 
-TEP_MAU = Path(__file__).resolve().parent / "du_lieu_mau" / "tran_mau.csv"
+TEP_MAU = Path(__file__).resolve().parent / "du_lieu_mau" / "raw" / "tran_mau.csv"
 
 
 def _doc_du_lieu_mau() -> pd.DataFrame:
