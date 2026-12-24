@@ -19,13 +19,13 @@ THU_MUC_SRC = THU_MUC_GOC / "src"
 if str(THU_MUC_SRC) not in sys.path:
     sys.path.insert(0, str(THU_MUC_SRC))
 
-from ten_goi.bieu_do import VeBieuDo
-from ten_goi.cau_hinh import QuanLyCauHinh
-from ten_goi.lam_sach import LamSachDuLieu
-from ten_goi.lop_co_so import KhongTimThayNguonError, LoiDuAn
-from ten_goi.nap import BoNapDuLieu
-from ten_goi.phan_tich import PhanTichDuLieu
-from ten_goi.phan_tich_patch import PhanTichPatch, doc_su_kien_patch_kem_nguon
+from oracles_elixir.bieu_do import VeBieuDo
+from oracles_elixir.cau_hinh import QuanLyCauHinh
+from oracles_elixir.lam_sach import LamSachDuLieu
+from oracles_elixir.lop_co_so import KhongTimThayNguonError, LoiDuAn
+from oracles_elixir.nap import BoNapDuLieu
+from oracles_elixir.phan_tich import PhanTichDuLieu
+from oracles_elixir.phan_tich_patch import PhanTichPatch, doc_su_kien_patch_kem_nguon
 
 CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
 TEP_TRUNG_GIAN = "du_lieu_hop_nhat.csv"
