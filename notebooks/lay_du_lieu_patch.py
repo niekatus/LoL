@@ -35,8 +35,8 @@ def tai(url: str) -> bytes:
 def main() -> int:
     """Doc patch tu CSV, doi chieu versions.json, tai champion.json con thieu."""
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--csv", default="data/raw")
-    ap.add_argument("--ra", default="data/external/datadragon")
+    ap.add_argument("--csv", default="./data/raw")
+    ap.add_argument("--ra", default="./data/external/datadragon")
     ap.add_argument("--ngon-ngu", default="en_US")
     ap.add_argument("--nghi-giay", type=float, default=0.3)
     tham_so = ap.parse_args()

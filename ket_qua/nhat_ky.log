@@ -1,11 +1,11 @@
-2026-12-21 23:20:44,665 | INFO | ten_goi.nap | Nap va ghep du lieu voi BoNapDuLieu(tran=NapCsv('/home/niek/Documents/LoL/data/raw'), tuong=NapJson('/home/niek/Documents/LoL/data/external/datadragon/champion'))
-2026-12-21 23:20:45,355 | INFO | ten_goi.nap | doc 2026_LoL_esports_match_data_from_OraclesElixir.csv: 118284 dong
-2026-12-21 23:20:45,556 | INFO | ten_goi.nap | Ghep nguon xong: 118284 dong, doi chieu ten/id=0, chua khop lop=0
-2026-12-21 23:20:52,015 | INFO | chay | [nap] bat_dau=2026-12-21T23:20:44 | so_dong_vao=118284 | so_dong_ra=118284 | so_dong_bi_loai=0 | ly_do=ghep trai hai nguon, khong loai dong
-2026-12-21 23:20:58,474 | INFO | ten_goi.lam_sach | Bao cao lam sach (LamSachDuLieu(chi_giu_complete=True)): 118284 -> 116280 dong (loai 2004 dong: trung=0, khong_du=2004), kieu_sai=0, chuan_hoa=4
-2026-12-21 23:21:04,947 | INFO | chay | [lam-sach] bat_dau=2026-12-21T23:20:52 | so_dong_vao=118284 | so_dong_ra=116280 | so_dong_bi_loai=2004 | ly_do=loc partial=2004, trung=0; gia_tri_thieu=2004, kieu_sai=0, chuan_hoa=4
-2026-12-21 23:21:11,045 | INFO | ten_goi.phan_tich | Bat dau phan tich PhanTichDuLieu(so_dong=116280, so_van=9690)
-2026-12-21 23:21:16,805 | INFO | ten_goi.nap | doc patch_events.csv: 272 dong
-2026-12-21 23:21:26,898 | INFO | chay | [phan-tich] bat_dau=2026-12-21T23:21:04 | so_dong_vao=116280 | so_dong_ra=116280 | so_dong_bi_loai=0 | ly_do=tong hop chi so theo lop tuong, vi tri, giai dau va tran dau; buff/nerf nguon=csv, so_su_kien=272
-2026-12-21 23:21:34,707 | INFO | ten_goi.bieu_do | Bat dau ve bieu do voi VeBieuDo(so_van=9690, dpi=150)
-2026-12-21 23:21:52,076 | INFO | chay | [bieu-do] bat_dau=2026-12-21T23:21:26 | so_dong_vao=116280 | so_dong_ra=11 | so_dong_bi_loai=0 | ly_do=xuat cac tep bieu do png
+2026-12-24 23:46:55,852 | INFO | oracles_elixir.nap | Nap va ghep du lieu voi BoNapDuLieu(tran=NapCsv('/home/niek/Documents/LoL/data/raw'), tuong=NapJson('/home/niek/Documents/LoL/data/external/datadragon/champion'))
+2026-12-24 23:46:57,923 | INFO | oracles_elixir.nap | doc 2026_LoL_esports_match_data_from_OraclesElixir.csv: 118284 dong
+2026-12-24 23:46:58,154 | INFO | oracles_elixir.nap | Ghep nguon xong: 118284 dong, doi chieu ten/id=0, chua khop lop=0
+2026-12-24 23:47:05,452 | INFO | chay | [nap] bat_dau=2026-12-24T23:46:55 | so_dong_vao=118284 | so_dong_ra=118284 | so_dong_bi_loai=0 | ly_do=ghep trai hai nguon, khong loai dong
+2026-12-24 23:47:09,979 | INFO | oracles_elixir.lam_sach | Bao cao lam sach (LamSachDuLieu(chi_giu_complete=True)): 118284 -> 116280 dong (loai 2004 dong: trung=0, khong_du=2004), kieu_sai=0, chuan_hoa=4
+2026-12-24 23:47:17,104 | INFO | chay | [lam-sach] bat_dau=2026-12-24T23:47:05 | so_dong_vao=118284 | so_dong_ra=116280 | so_dong_bi_loai=2004 | ly_do=loc partial=2004, trung=0; gia_tri_thieu=2004, kieu_sai=0, chuan_hoa=4
+2026-12-24 23:47:23,525 | INFO | oracles_elixir.phan_tich | Bat dau phan tich PhanTichDuLieu(so_dong=116280, so_van=9690)
+2026-12-24 23:47:32,315 | INFO | oracles_elixir.nap | doc patch_events.csv: 272 dong
+2026-12-24 23:47:44,260 | INFO | chay | [phan-tich] bat_dau=2026-12-24T23:47:17 | so_dong_vao=116280 | so_dong_ra=116280 | so_dong_bi_loai=0 | ly_do=tong hop chi so theo lop tuong, vi tri, giai dau va tran dau; buff/nerf nguon=csv, so_su_kien=272
+2026-12-24 23:47:53,038 | INFO | oracles_elixir.bieu_do | Bat dau ve bieu do voi VeBieuDo(so_van=9690, dpi=150)
+2026-12-24 23:48:14,492 | INFO | chay | [bieu-do] bat_dau=2026-12-24T23:47:44 | so_dong_vao=116280 | so_dong_ra=11 | so_dong_bi_loai=0 | ly_do=xuat cac tep bieu do png

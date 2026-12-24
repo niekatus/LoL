@@ -112,7 +112,7 @@
   ],
   "seed": 420,
   "phien_ban_python": "3.13.9",
-  "thoi_gian_chay_giay": 67.42,
+  "thoi_gian_chay_giay": 78.65,
   "phan_tich_buff_nerf": {
     "tep_bang": "ket_qua/bang/b5_anh_huong_buff_nerf.csv",
     "tep_doi_chung": "ket_qua/bang/b6_doi_chung_khong_doi.csv",
