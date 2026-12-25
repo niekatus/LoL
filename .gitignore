@@ -2,10 +2,6 @@ data/
 .venv/
 __pycache__/
 
-ket_qua/
-ket_qua/tom_tat.json
-ket_qua/nhat_ky.log
-
 .pytest_cache/
 .ipynb_checkpoints/
 *.pyc
