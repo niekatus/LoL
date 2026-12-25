@@ -1,14 +1,16 @@
 project:
   name: lol_pro_2026_analysis
   season: 2026
-  group: ""
-  members: []
+  group: "24"
+  members: ["Pham Trung Kien", "Nguyen Le Anh Tai", "Pham Thi Ngoc Nhu"]
   question: >-
     Trong du lieu thi dau LoL Esports nam 2026, moi lop tuong chiem bao nhieu phan tram
     luot chon va luot cam, ty le thang cua cac lop o tung vi tri ra sao, cac tran dau lech
     co cau lop tuong so voi trung binh the nao, va su kien buff/nerf theo patch lien he ra sao
     toi ty le thang, chon va cam cua tuong?
-  description: Analysis of champion class pick/ban/win rates, deviation, and patch buff/nerf impacts
+  description: Phan tich du lieu ve lop tuong dua vao so lieu tu cac giai dau chuyen nghiep 
+    va thong tin cua tuong do nha phat hanh cung cap. Tu do, nhom dua ra ket luan xem viec tang/ giam
+    suc manh tuong co anh huong den ti le thang khong.
 
 paths:
   raw_data: data/raw/2026_LoL_esports_match_data_from_OraclesElixir.csv
