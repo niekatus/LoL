@@ -198,7 +198,7 @@ class VeBieuDo:
         ax.set_xlim(0, gia_tri_max * 1.32)
         ax.set_xlabel("Tỷ lệ lượt chọn (%) — tướng 2 lớp được tính vào cả 2 nhóm")
         ax.set_ylabel("Lớp tướng (Data Dragon)")
-        ax.set_title("Câu 1: Tỷ lệ chọn (Pick rate) theo lớp tướng")
+        ax.set_title("Tỷ lệ chọn (Pick rate) theo lớp tướng")
         ax.grid(axis="x", linestyle="--", alpha=0.35)
         self._gan_chan_trang(fig, self._chu_thich_nguon() + " | Tổng 6 lớp > 100% do tướng 2 tag")
         tep = thu_muc / "h1_pick_rate_theo_lop.png"
@@ -238,7 +238,7 @@ class VeBieuDo:
         ax.set_xlim(0, 100)
         ax.set_xlabel("Tỷ trọng trong tổng nhãn lớp tướng được chọn (%)")
         ax.set_ylabel("Giải đấu (số trận)")
-        ax.set_title("Câu 1 (bổ trợ): Cơ cấu lớp tướng được chọn theo giải đấu")
+        ax.set_title("Cơ cấu lớp tướng được chọn theo giải đấu")
         ax.legend(
             loc="upper center",
             bbox_to_anchor=(0.5, -0.09 if len(ty_trong) > 10 else -0.15),
@@ -289,7 +289,7 @@ class VeBieuDo:
         ax.set_xlim(0, gia_tri_max * 1.32)
         ax.set_xlabel("Tỷ lệ lượt cấm (%) — tướng 2 lớp được tính vào cả 2 nhóm")
         ax.set_ylabel("Lớp tướng (Data Dragon)")
-        ax.set_title("Câu 2: Tỷ lệ cấm (Ban rate) theo lớp tướng")
+        ax.set_title("Tỷ lệ cấm (Ban rate) theo lớp tướng")
         ax.grid(axis="x", linestyle="--", alpha=0.35)
         self._gan_chan_trang(fig, self._chu_thich_nguon() + " | Tổng 6 lớp > 100% do tướng 2 tag")
         tep = thu_muc / "h3_ban_rate_theo_lop.png"
@@ -343,7 +343,7 @@ class VeBieuDo:
         ax.set_ylim(0, gia_tri_max * 1.2)
         ax.set_xlabel("Lớp tướng (Data Dragon)")
         ax.set_ylabel("Tỷ lệ (%)")
-        ax.set_title("Câu 2 (bổ trợ): So sánh tỷ lệ chọn (Pick) và cấm (Ban) theo lớp tướng")
+        ax.set_title("So sánh tỷ lệ chọn (Pick) và cấm (Ban) theo lớp tướng")
         ax.grid(axis="y", linestyle="--", alpha=0.35)
         ax.legend(
             loc="upper right",
@@ -416,7 +416,7 @@ class VeBieuDo:
         ax.set_yticklabels(gia_tri.index, fontsize=10)
         ax.set_xlabel("Vị trí thi đấu")
         ax.set_ylabel("Lớp tướng (Data Dragon)")
-        ax.set_title(f"Câu 3: Tỷ lệ thắng (Win rate) theo lớp tướng và vị trí (* < {nguong} ván)")
+        ax.set_title(f"Tỷ lệ thắng (Win rate) theo lớp tướng và vị trí (* < {nguong} ván)")
         self._gan_chan_trang(fig, self._chu_thich_nguon())
         tep = thu_muc / "h5_win_rate_heatmap.png"
         fig.savefig(tep, dpi=self._cau_hinh.dpi)
@@ -500,7 +500,7 @@ class VeBieuDo:
         )
         ax.set_ylabel(nhan_truc_y)
         ax.set_xlabel("Vị trí thi đấu")
-        ax.set_title("Câu 3 (bổ trợ): So sánh tỷ lệ thắng giữa các lớp trong từng vị trí")
+        ax.set_title("So sánh tỷ lệ thắng giữa các lớp trong từng vị trí")
         ax.grid(axis="y", linestyle="--", alpha=0.35)
         ax.legend(handles=chu_giai, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=4)
         chu_thich = (
@@ -545,7 +545,7 @@ class VeBieuDo:
         ax.set_ylim(0, gia_tri_max * 1.15)
         ax.set_xlabel("Giải đấu")
         ax.set_ylabel("Độ lệch TVD (Total Variation Distance, 0–1)")
-        ax.set_title("Câu 4: Độ lệch cơ cấu lớp tướng được chọn theo giải đấu so với toàn mùa")
+        ax.set_title("Độ lệch cơ cấu lớp tướng được chọn theo giải đấu so với toàn mùa")
         ax.grid(axis="y", linestyle="--", alpha=0.35)
         ax.legend(handles=chu_giai, loc="upper right", fontsize=9)
         self._gan_chan_trang(fig, self._chu_thich_nguon())
@@ -606,7 +606,7 @@ class VeBieuDo:
         ax.set_ylim(bottom=0)
         ax.set_xlabel("Độ lệch TVD (Total Variation Distance, 0–1)")
         ax.set_ylabel("Số trận đấu (trận)")
-        ax.set_title("Câu 4 (bổ trợ): Phân bố độ lệch cơ cấu lớp tướng giữa các trận đấu")
+        ax.set_title("Phân bố độ lệch cơ cấu lớp tướng giữa các trận đấu")
         ax.grid(axis="y", linestyle="--", alpha=0.35)
         ax.legend(loc="upper right", fontsize=9)
         self._gan_chan_trang(fig, self._chu_thich_nguon())
@@ -845,7 +845,7 @@ class VeBieuDo:
         return self._ve_metric_pre_post_patch(
             "win_rate",
             "h9_win_rate_pre_post_patch.png",
-            "Câu 5: Biến động Win rate trước và sau sự kiện patch",
+            "Biến động Win rate trước và sau sự kiện patch",
             thu_muc,
             plt,
         )
@@ -863,7 +863,7 @@ class VeBieuDo:
         return self._ve_metric_pre_post_patch(
             "pick_rate",
             "h10_pick_rate_pre_post_patch.png",
-            "Câu 5: Biến động Pick rate (theo trận) trước và sau sự kiện patch",
+            "Biến động Pick rate (theo trận) trước và sau sự kiện patch",
             thu_muc,
             plt,
         )
@@ -881,7 +881,7 @@ class VeBieuDo:
         return self._ve_metric_pre_post_patch(
             "ban_rate",
             "h11_ban_rate_pre_post_patch.png",
-            "Câu 5: Biến động Ban rate (theo trận) trước và sau sự kiện patch",
+            "Biến động Ban rate (theo trận) trước và sau sự kiện patch",
             thu_muc,
             plt,
         )
