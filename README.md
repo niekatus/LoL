@@ -4,11 +4,10 @@
 
 Trong du lieu thi dau chuyen nghiep LoL Esports nam 2026 (9.690 tran dau day du sau lam sach), chuong trinh tra loi nam cau hoi sau:
 
-1. Moi lop tuong chiem bao nhieu phan tram so luot chon (`pick`)?
-2. Moi lop tuong chiem bao nhieu phan tram so luot cam (`ban`)?
-3. Ty le thang (`win rate`) cua tung lop tuong o moi vi tri thi dau (`top`, `jng`, `mid`, `bot`, `sup`) ra sao?
-4. Muc do lech co cau lop tuong duoc chon cua tung tran dau so voi trung binh mua giai la bao nhieu?
-5. Cac su kien `buff`, `nerf`, `adjustment` theo patch lien he nhu the nao voi bien dong `win_rate`, `pick_rate` va `ban_rate` cua tung tuong?
+1. Moi lop tuong chiem bao nhieu phan tram so luot chon (`pick`) va cam (`ban`)?
+2. Ty le thang (`win rate`) cua tung lop tuong o moi vi tri thi dau (`top`, `jng`, `mid`, `bot`, `sup`) ra sao?
+3. Muc do lech co cau lop tuong duoc chon cua tung tran dau so voi trung binh mua giai la bao nhieu?
+4. Cac su kien `buff`, `nerf`, `adjustment` theo patch lien he nhu the nao voi bien dong `win_rate`, `pick_rate` va `ban_rate` cua tung tuong?
 
 ## Nguon du lieu
 
@@ -160,4 +159,4 @@ Tat ca so lieu duoi day trung khop voi `ket_qua/tom_tat.json` va `ket_qua/bang/*
 ## Moi truong
 
 - **Python**: `3.13.9` (trong moi truong ao `.venv`, phu thuoc ghim phien ban tai `requirements.txt`).
-- **He dieu hanh da chay thu**: Linux (Fedora x86_64).
+- **He dieu hanh da chay thu**: Windows, Linux (Fedora x86_64).
