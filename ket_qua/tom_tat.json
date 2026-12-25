@@ -1,6 +1,10 @@
 {
-  "nhom": "",
-  "thanh_vien": [],
+  "nhom": "24",
+  "thanh_vien": [
+    "Pham Trung Kien",
+    "Nguyen Le Anh Tai",
+    "Pham Thi Ngoc Nhu"
+  ],
   "cau_hoi": "Trong du lieu thi dau LoL Esports nam 2026, moi lop tuong chiem bao nhieu phan tram luot chon va luot cam, ty le thang cua cac lop o tung vi tri ra sao, cac tran dau lech co cau lop tuong so voi trung binh the nao, va su kien buff/nerf theo patch lien he ra sao toi ty le thang, chon va cam cua tuong?",
   "nguon_du_lieu": [
     {
@@ -112,7 +116,7 @@
   ],
   "seed": 420,
   "phien_ban_python": "3.13.9",
-  "thoi_gian_chay_giay": 78.65,
+  "thoi_gian_chay_giay": 41.99,
   "phan_tich_buff_nerf": {
     "tep_bang": "ket_qua/bang/b5_anh_huong_buff_nerf.csv",
     "tep_doi_chung": "ket_qua/bang/b6_doi_chung_khong_doi.csv",
