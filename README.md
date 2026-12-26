@@ -17,13 +17,14 @@ Trong du lieu thi dau chuyen nghiep LoL Esports nam 2026 (9.690 tran dau day du 
 
 ## Cach chay
 
-Dat tep CSV du lieu tho tai `data/raw/2026_LoL_esports_match_data_from_OraclesElixir.csv`, cac tep JSON Data Dragon tai `data/external/datadragon/champion/`, va bang su kien patch tai `data/external/patch_events.csv`.
+Dat tep CSV du lieu tho tai `data/raw/2026_LoL_esports_match_data_from_OraclesElixir.csv`, cac tep JSON Data Dragon tai `data/external/datadragon/champion/`.
 
 Tao moi truong ao, cai dat thu vien va chay toan bo chuong trinh (khong can ket noi mang sau khi da co du lieu):
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate      # Linux/macOS
+# .venv\Scripts\activate       # Windows
 pip install -r requirements.txt
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
@@ -60,7 +61,7 @@ pytest -q
 |   |-- interim/              # du lieu trung gian sau ghep nguon
 |   `-- processed/            # du lieu sach dung cho phan tich
 |-- src/
-|   `-- ten_goi/
+|   `-- oracles_elixir/
 |       |-- __init__.py       # xuat 6 ham cong khai
 |       |-- lop_co_so.py      # he thong ngoai le rieng
 |       |-- cau_hinh.py       # doc va kiem tra cau_hinh.yaml
@@ -94,18 +95,18 @@ pytest -q
 
 | Ten lop | Tep chua | Trach nhiem |
 | --- | --- | --- |
-| `LoiDuAn` (`ThieuCotError`, `KhongTimThayNguonError`, `KhoaTrungError`, `BangRongError`, `CotToanThieuError`, `CauHinhError`, `DuLieuKhongHopLeError`) | `src/ten_goi/lop_co_so.py` | Dinh nghia he thong ngoai le rieng ke thua tu `Exception` cho toan chuong trinh. |
-| `DuongDanDuAn` | `src/ten_goi/cau_hinh.py` | Dong goi cac duong dan dau vao va dau ra da phan giai theo thu muc goc du an. |
-| `QuanLyCauHinh` | `src/ten_goi/cau_hinh.py` | Doc, kiem tra tinh hop le cua `cau_hinh.yaml` va cung cap tham so cho cac module. |
-| `NguonDuLieu` | `src/ten_goi/nap.py` | Dinh nghia lop truu tuong (`ABC`) quy dinh giao dien doc du lieu tu mot nguon. |
-| `NapCsv` | `src/ten_goi/nap.py` | Doc va noi doc cac tep CSV lich su tran dau tu Oracle's Elixir. |
-| `NapJson` | `src/ten_goi/nap.py` | Doc cac tep JSON thong tin tuong Data Dragon theo tung phien ban patch. |
-| `NapSuKienPatch` | `src/ten_goi/nap.py` | Doc va chuan hoa tep CSV su kien buff/nerf/adjustment theo tuong va patch. |
-| `BoNapDuLieu` | `src/ten_goi/nap.py` | Chua hai nguon `NguonDuLieu` va ghep trai bang tran dau voi danh muc tuong theo khoa `(champion, patch)`. |
-| `LamSachDuLieu` | `src/ten_goi/lam_sach.py` | Chuan hoa chuoi va vi tri, ep kieu, loc ban ghi day du, loai trung lap va thong ke lam sach. |
-| `PhanTichDuLieu` | `src/ten_goi/phan_tich.py` | Tong hop ty le pick/ban, win rate theo lop-vi tri va do lech co cau lop tuong theo tran va giai dau. |
-| `PhanTichPatch` | `src/ten_goi/phan_tich_patch.py` | So sanh pooled `win_rate`, `pick_rate`, `ban_rate` truoc va sau su kien buff/nerf/adjustment, tao nhom doi chung `unchanged`, tinh bootstrap CI 95% va kiem tra hoi quy ve trung binh. |
-| `VeBieuDo` | `src/ten_goi/bieu_do.py` | Ve va luu bo 11 bieu do PNG do phan giai >= 150 dpi (`h1`..`h8` cho cau 1-4; `h9`..`h11` cho cau 5 khi co bang B5) ma khong goi `plt.show()`. |
+| `LoiDuAn` (`ThieuCotError`, `KhongTimThayNguonError`, `KhoaTrungError`, `BangRongError`, `CotToanThieuError`, `CauHinhError`, `DuLieuKhongHopLeError`) | `src/oracles_elixir/lop_co_so.py` | Dinh nghia he thong ngoai le rieng ke thua tu `Exception` cho toan chuong trinh. |
+| `DuongDanDuAn` | `src/oracles_elixir/cau_hinh.py` | Dong goi cac duong dan dau vao va dau ra da phan giai theo thu muc goc du an. |
+| `QuanLyCauHinh` | `src/oracles_elixir/cau_hinh.py` | Doc, kiem tra tinh hop le cua `cau_hinh.yaml` va cung cap tham so cho cac module. |
+| `NguonDuLieu` | `src/oracles_elixir/nap.py` | Dinh nghia lop truu tuong (`ABC`) quy dinh giao dien doc du lieu tu mot nguon. |
+| `NapCsv` | `src/oracles_elixir/nap.py` | Doc va noi doc cac tep CSV lich su tran dau tu Oracle's Elixir. |
+| `NapJson` | `src/oracles_elixir/nap.py` | Doc cac tep JSON thong tin tuong Data Dragon theo tung phien ban patch. |
+| `NapSuKienPatch` | `src/oracles_elixir/nap.py` | Doc va chuan hoa tep CSV su kien buff/nerf/adjustment theo tuong va patch. |
+| `BoNapDuLieu` | `src/oracles_elixir/nap.py` | Chua hai nguon `NguonDuLieu` va ghep trai bang tran dau voi danh muc tuong theo khoa `(champion, patch)`. |
+| `LamSachDuLieu` | `src/oracles_elixir/lam_sach.py` | Chuan hoa chuoi va vi tri, ep kieu, loc ban ghi day du, loai trung lap va thong ke lam sach. |
+| `PhanTichDuLieu` | `src/oracles_elixir/phan_tich.py` | Tong hop ty le pick/ban, win rate theo lop-vi tri va do lech co cau lop tuong theo tran va giai dau. |
+| `PhanTichPatch` | `src/oracles_elixir/phan_tich_patch.py` | So sanh pooled `win_rate`, `pick_rate`, `ban_rate` truoc va sau su kien buff/nerf/adjustment, tao nhom doi chung `unchanged`, tinh bootstrap CI 95% va kiem tra hoi quy ve trung binh. |
+| `VeBieuDo` | `src/oracles_elixir/bieu_do.py` | Ve va luu bo 11 bieu do PNG do phan giai >= 150 dpi (`h1`..`h8` cho cau 1-3; `h9`..`h11` cho cau 4 khi co bang B5) ma khong goi `plt.show()`. |
 
 ## Quyet dinh lam sach du lieu
 
